@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.162" height="15.162" viewBox="0 0 15.162 15.162">
+  <g id="Group_15" data-name="Group 15" transform="translate(-3.5 -3.5)">
+    <g id="Group_13" data-name="Group 13" transform="translate(4 4)">
+      <circle id="Ellipse_1" data-name="Ellipse 1" cx="7.081" cy="7.081" r="7.081" transform="translate(0 0)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_3" data-name="Line 3" y1="2.326" transform="translate(7.082 11.836)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_4" data-name="Line 4" y1="2.325" transform="translate(7.082 0)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_5" data-name="Line 5" x1="2.326" transform="translate(0 7.081)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_6" data-name="Line 6" x1="2.326" transform="translate(11.837 7.081)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_7" data-name="Line 7" x1="1.644" y1="1.644" transform="translate(2.074 2.074)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_8" data-name="Line 8" x1="1.644" y1="1.644" transform="translate(10.444 10.444)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <path id="Path_15" data-name="Path 15" d="M62.591,57.826A4.755,4.755,0,1,1,61.2,54.463,4.74,4.74,0,0,1,62.591,57.826Z" transform="translate(-50.754 -50.745)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_9" data-name="Line 9" x1="1.644" y2="1.644" transform="translate(10.444 2.074)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+      <line id="Line_10" data-name="Line 10" x1="1.644" y2="1.644" transform="translate(2.074 10.444)" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="1"/>
+    </g>
+    <g id="Group_14" data-name="Group 14" transform="translate(9.522 8.954)">
+      <path id="Path_16" data-name="Path 16" d="M122.433,108.54c1.14,0,1.794.564,1.794,1.557a1.57,1.57,0,0,1-1.794,1.646h-.89v1.281H120.53V108.54h1.9Zm-.89,2.358h.839c.564,0,.884-.256.884-.769s-.32-.75-.884-.75h-.839Z" transform="translate(-120.53 -108.54)" fill="#fff"/>
+    </g>
+  </g>
+</svg>
