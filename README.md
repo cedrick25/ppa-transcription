@@ -1,4 +1,4 @@
-# Gametime Admin
+# Transcription
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
@@ -69,25 +69,3 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 "# gametime-pwa" 
-
-### Docker
-```bash
-# build
-$ docker build -t gericencarnacion/grumblegambleclient:1.0 .
-
-# push
-$ docker push gericencarnacion/grumblegambleclient:1.0
-
-# pull
-$ docker pull gericencarnacion/grumblegambleclient:1.0
-
-# run local
-$ docker run --rm -d -p 3090:3000 --name bettingclient gericencarnacion/grumblegambleclient:1.0
-
-# run on linode server, proxied by nginx-proxy-companion (let's encrypt ssl certs)
-$ docker run --rm -d -p 3090:3000 --name bettingclient -e "VIRTUAL_PORT=3090" -e "VIRTUAL_HOST=betting.onetapdev.com" -e "LETSENCRYPT_HOST=betting.onetapdev.com" gericencarnacion/grumblegambleclient:1.0
-
-# stop
-$ docker stop bettingplatform
-
-```
