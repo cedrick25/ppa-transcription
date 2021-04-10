@@ -67,9 +67,9 @@ const Login = ({ history }) => {
         auth.user
             ? <Redirect to='/dashboard' />
             : <main className="min-h-screen bg-gray-400 dark:bg-gray-900 flex">
-                <div className="w-full md:w-7/12 lg:w-5/12 xl:w-4/12 mx-auto md:ml-0 bg-white dark:bg-gray-800 flex flex-row justify-center items-center">
+                <div className="w-full md:w-7/12 lg:w-5/12 xl:w-4/12 mx-auto bg-white dark:bg-gray-800 flex flex-row justify-center items-center">
                     <div className="p-10 w-full md:w-10/12">
-                        <h1 className="text-2xl text-warm-gray-500 dark:text-gray-300 mb-10">Logo</h1>
+                        <h1 className="text-2xl text-warm-gray-500 dark:text-gray-300 mb-5">Transcription Portal</h1>
 
                         {(errors.length > 0) && <Alert type="error" title="Error">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 

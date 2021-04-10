@@ -112,7 +112,7 @@ function App() {
                                 ]}
                                     component={props => (
                                         <main className="min-h-screen flex flex-col md:flex-row bg-gt-gray-400 dark:bg-gray-900">
-                                            <SideBar title="Gametime Admin"/>
+                                            <SideBar title="Transcription"/>
 
                                             <div className="px-0 md:px-8 lg:px-10 w-full md:w-6/12 xl:w-5/12 mx-auto right-0 xl:right-32 md:h-full md:pt-20 slim-scroll">
                                                 <Switch>
