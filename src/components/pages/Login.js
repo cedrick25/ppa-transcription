@@ -9,8 +9,7 @@ import setAuthToken from '../../utils/setAuthToken';
 
 import Alert from '../partials/Alert';
 
-import usernameIcon from '../../assets/images/username.svg';
-import passwordIcon from '../../assets/images/password.svg';
+import logo from '../../assets/images/logo.png';
 
 const Login = ({ history }) => {
     const [username, setUsername] = useState();
@@ -66,57 +65,46 @@ const Login = ({ history }) => {
     return (
         auth.user
             ? <Redirect to='/dashboard' />
-            : <main className="min-h-screen bg-gray-400 dark:bg-gray-900 flex">
-                <div className="w-full md:w-7/12 lg:w-5/12 xl:w-4/12 mx-auto bg-white dark:bg-gray-800 flex flex-row justify-center items-center">
-                    <div className="p-10 w-full md:w-10/12">
-                        <h1 className="text-2xl text-warm-gray-500 dark:text-gray-300 mb-5">Transcription Portal</h1>
+            : <main className="min-h-screen bg-warm-gray-200 flex flex-col justify-center">
+                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-3/12 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
+                    <img src={logo} alt="Logo" className="w-24"/>
+                    <div className="flex-grow flex flex-col justify-center pl-5">
+                        <h1 className="text-sm text-black font-semibold uppercase">Parole and Probation Administration</h1>
+                        <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
+                    </div>
+                </div>
+                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-3/12 mx-auto bg-white shadow-md rounded-b-md flex flex-row justify-center items-center">
+                    <div className="pt-5 px-14 pb-14 w-full">
+                        {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
-                        {(errors.length > 0) && <Alert type="error" title="Error">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
-
-                        <form className="pt-10 text-left" onSubmit={onFormSubmit}>
-                            <div className="relative">
-                                <div className="absolute flex border-2 border-transparent left-0 top-0 h-full w-12">
-                                    <label htmlFor="username" className="flex items-center justify-center rounded-tl-full rounded-bl-full z-10 bg-white dark:bg-gray-800 h-full w-full">
-                                        <img src={usernameIcon} alt="Username Icon" width="15" height="15" />
-                                    </label>
-                                </div>
-
-                                <input type="text"
-                                    className="text-sm sm:text-base text-black dark:text-white bg-transparent relative w-full border-2 border-warm-gray-400 placeholder-gray-400 focus:border-gt-blue-300 focus:outline-none py-3 pr-3 pl-12"
-                                    id="username"
-                                    name="username"
-                                    placeholder="username"
+                        <form className="mt-5 text-left" onSubmit={onFormSubmit}>
+                                <label htmlFor="email" className="text-sm">Email</label>
+                                <input type="email"
+                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-4 py-3 mt-2"
+                                    id="email"
+                                    name="email"
+                                    placeholder="user@probation.gov.ph"
                                     autoComplete="off"
                                     autoCapitalize="off"
                                     onChange={e => onChange(e, setUsername)}
                                 />
-                            </div>
 
                             <div className="relative mt-5">
-                                <div className="absolute flex border-2 border-transparent left-0 top-0 h-full w-12">
-                                    <label htmlFor="password" className="flex items-center justify-center rounded-tl-full rounded-bl-full z-10 bg-white dark:bg-gray-800 h-full w-full">
-                                        <img src={passwordIcon} alt="Password Icon" width="15" height="15" />
-                                    </label>
-                                </div>
-
+                                <label htmlFor="password" className="text-sm">Password</label>
                                 <input type="password"
-                                    className="text-sm sm:text-base text-black dark:text-white bg-transparent relative w-full border-2 border-warm-gray-400 placeholder-gray-400 focus:border-gt-blue-300 focus:outline-none py-3 pr-3 pl-12"
+                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-4 py-3 mt-2"
                                     id="password"
                                     name="password"
-                                    placeholder="password"
+                                    placeholder="***************"
                                     autoComplete="off"
                                     autoCapitalize="off"
                                     onChange={e => onChange(e, setPassword)}
                                 />
                             </div>
 
-                            <button type="submit" className="w-full py-3 mt-6 font-medium text-white bg-gt-blue-400 focus:outline-none hover:bg-gt-blue-500">
+                            <button type="submit" className="w-full py-3 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none rounded-lg hover:bg-light-blue-600">
                                 {!signIn.isLoading ? 'Log in' : 'Loading...'}
                             </button>
-
-                            <Link to="/forgot-password" className="block mt-5 font-medium text-gt-blue-400 dark:text-white hover:text-gt-blue-500 dark:hover:text-warm-gray-300">
-                                Forgot Password?
-                            </Link>
                         </form>
                     </div>
                 </div>
