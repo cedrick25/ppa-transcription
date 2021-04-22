@@ -1,6 +1,8 @@
 // Stylesheets
 // import './App.css';
 
+import logo from './assets/images/logo.png';
+
 import { Suspense, lazy } from 'react';
 
 // Plug-ins
@@ -16,7 +18,7 @@ import AuthProvider from './contexts/AuthContext';
 import PrivateRoute from './components/auth/PrivateRoute';
 import ScrollToTop from './components/layouts/ScrollToTop';
 
-// const Navbar = lazy(() => import('./components/layouts/Navbar'));
+const Navbar = lazy(() => import('./components/layouts/Header'));
 const SideBar = lazy(() => import('./components/layouts/SideBar'));
 
 const NotFound = lazy(() => import('./components/pages/NotFound'));
@@ -49,51 +51,19 @@ function App() {
     // localStorage.removeItem('theme');
 
     // Axios Config
-    axios.defaults.baseURL = 'https://apigametime.onetapdev.com';
+    // axios.defaults.headers.post['Access-Control-Allow-Origin'] ='*';
+    axios.defaults.baseURL = 'http://localhost/transcription_api';
 
     const queryClient = new QueryClient();
 
     return (
         <QueryClientProvider client={queryClient}>
             <Router>
-                <Suspense fallback={<div className="bg-white dark:bg-warm-gray-900 h-screen w-screen"></div>}>
+                <Suspense fallback={<div className="bg-white h-screen w-screen"></div>}>
                     <ScrollToTop />
                     <AuthProvider>
                         <div className="App">
-                            {/* Top Nav */}
-                            {/* <Switch>
-                                <PrivateRoute path={['/']} component={props => {
-                                    return <>
-                                        <Navbar {...props}
-                                            fixed={true}
-                                            innerPage={props.location.pathname !== '/dashboard'}
-                                            title={
-                                                <Switch>
-                                                    <Route path="/dashboard">
-                                                        <img src={logo} alt="Logo" className="inline-block mr-4 py-2" width="36" height="32" />
-                                                    </Route>
-                                                    <Route path="/bet/:eventid/:eventinfo/:raceid">Bet</Route>
-                                                    <Route path="/bet-history">Bet History</Route>
-                                                    <Route path="/transactions">Transactions</Route>
-                                                    <Route path="/cash-out">Cash-Out</Route>
-                                                    <Route path="/cash-in">Cash-In</Route>
-                                                    <Route path="/transfer">Transfer</Route>
-                                                    <Route path="/profile">Profile</Route>
-                                                    <Route path="/settings">Settings</Route>
-                                                </Switch>
-                                            }
-                                        >
-                                            <Link to="/profile">Profile</Link>
-                                            <Link to="/settings">Settings</Link>
-                                            <Link to="/cash-in">Cash-In</Link>
-                                            <Link to="/cash-out">Cash-Out</Link>
-                                        </Navbar>
-                                        
-                                    </>
-                                }
-
-                                } />
-                            </Switch> */}
+                            
 
                             {/* Body */}
                             <Switch>
@@ -111,22 +81,60 @@ function App() {
                                     '/settings',
                                 ]}
                                     component={props => (
-                                        <main className="min-h-screen flex flex-col md:flex-row bg-gt-gray-400 dark:bg-gray-900">
+                                        <div className="flex h-screen bg-gray-200">
                                             <SideBar title="Transcription"/>
 
-                                            <div className="px-0 md:px-8 lg:px-10 w-full md:w-6/12 xl:w-5/12 mx-auto right-0 xl:right-32 md:h-full md:pt-20 slim-scroll">
+                                            <div className="flex flex-col flex-1 w-full">
+                                                {/* Top Nav */}
                                                 <Switch>
-                                                    <PrivateRoute exact path="/dashboard" component={Dashboard} />
-                                                    <PrivateRoute exact path="/bet/:eventid/:eventinfo/:raceid" component={PlaceBet} />
-                                                    <PrivateRoute exact path="/transactions" component={Transactions} />
-                                                    <PrivateRoute exact path="/bet-history" component={BetHistory} />
-                                                    <PrivateRoute exact path="/cash-out" component={CashOut} />
-                                                    <PrivateRoute exact path="/cash-in" component={CashIn} />
-                                                    <PrivateRoute exact path="/profile" component={Profile} />
-                                                    <PrivateRoute exact path="/settings" component={Settings} />
+                                                    <PrivateRoute path={['/']} component={props => {
+                                                        return <>
+                                                            <Navbar {...props}
+                                                                fixed={true}
+                                                                innerPage={props.location.pathname !== '/dashboard'}
+                                                                title={
+                                                                    <Switch>
+                                                                        <Route path="/dashboard">
+                                                                            <img src={logo} alt="Logo" className="inline-block" width="36" height="32" />
+                                                                        </Route>
+                                                                        <Route path="/bet/:eventid/:eventinfo/:raceid">Bet</Route>
+                                                                        <Route path="/bet-history">Bet History</Route>
+                                                                        <Route path="/transactions">Transactions</Route>
+                                                                        <Route path="/cash-out">Cash-Out</Route>
+                                                                        <Route path="/cash-in">Cash-In</Route>
+                                                                        <Route path="/transfer">Transfer</Route>
+                                                                        <Route path="/profile">Profile</Route>
+                                                                        <Route path="/settings">Settings</Route>
+                                                                    </Switch>
+                                                                }
+                                                            >
+                                                                {/* <Link to="/profile">Profile</Link>
+                                                                <Link to="/settings">Settings</Link>
+                                                                <Link to="/cash-in">Cash-In</Link>
+                                                                <Link to="/cash-out">Cash-Out</Link> */}
+                                                            </Navbar>
+                                                            
+                                                        </>
+                                                    }
+
+                                                    } />
                                                 </Switch>
+
+                                                {/* <div className="w-full xl:w-10/12 mx-auto p-7"> */}
+                                                <div className="h-full overflow-y-auto">
+                                                    <Switch>
+                                                        <PrivateRoute exact path="/dashboard" component={Dashboard} />
+                                                        <PrivateRoute exact path="/bet/:eventid/:eventinfo/:raceid" component={PlaceBet} />
+                                                        <PrivateRoute exact path="/transactions" component={Transactions} />
+                                                        <PrivateRoute exact path="/bet-history" component={BetHistory} />
+                                                        <PrivateRoute exact path="/cash-out" component={CashOut} />
+                                                        <PrivateRoute exact path="/cash-in" component={CashIn} />
+                                                        <PrivateRoute exact path="/profile" component={Profile} />
+                                                        <PrivateRoute exact path="/settings" component={Settings} />
+                                                    </Switch>
+                                                </div>
                                             </div>
-                                        </main>
+                                        </div>
                                     )}
                                 />
 

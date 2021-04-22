@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { Redirect, Link } from 'react-router-dom';
+import { Redirect } from 'react-router-dom';
 import { useMutation } from 'react-query';
 import axios from 'axios';
 
@@ -12,7 +12,7 @@ import Alert from '../partials/Alert';
 import logo from '../../assets/images/logo.png';
 
 const Login = ({ history }) => {
-    const [username, setUsername] = useState();
+    const [email, setEmail] = useState();
     const [password, setPassword] = useState();
     const [errors, setErrors] = useState([]);
 
@@ -22,7 +22,10 @@ const Login = ({ history }) => {
         e.preventDefault();
 
         // Send request to API
-        validateForm(() => signIn.mutate({ username, password }));
+        validateForm(() => signIn.mutate({ 
+            UA_USREMAILADDRESS: email, 
+            UA_USRPASSWORD: password 
+        }));
     };
 
     const onChange = (e, callback) => {
@@ -33,12 +36,12 @@ const Login = ({ history }) => {
         callback(e.target.value);
     };
 
-    const signIn = useMutation(userCredentials => axios.post('/api/auth/signin', userCredentials), {
+    const signIn = useMutation(userCredentials => axios.post('/User_accounts/logInCredentials', userCredentials), {
         onSuccess: (response) => {
-            const { token, username } = response.data;
+            const { token, UA_USREMAILADDRESS: email } = response.data.payload;
 
             setAuthToken(token);
-            setCurrentUser(authDispatch, username);
+            setCurrentUser(authDispatch, email);
 
             history.replace('/dashboard');
         },
@@ -52,7 +55,7 @@ const Login = ({ history }) => {
     const validateForm = callback => {
         let validationErrors = [];
 
-        if (!username) validationErrors.push('Username is required');
+        if (!email) validationErrors.push('Email is required');
         if (!password) validationErrors.push('Password is required');
 
         setErrors(validationErrors);
@@ -65,34 +68,34 @@ const Login = ({ history }) => {
     return (
         auth.user
             ? <Redirect to='/dashboard' />
-            : <main className="min-h-screen bg-warm-gray-200 flex flex-col justify-center">
-                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-3/12 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
-                    <img src={logo} alt="Logo" className="w-24"/>
+            : <main className="min-h-screen bg-gray-200 flex flex-col justify-center py-5">
+                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
+                    <img src={logo} alt="Logo" className="w-24 h-24 my-auto"/>
                     <div className="flex-grow flex flex-col justify-center pl-5">
                         <h1 className="text-sm text-black font-semibold uppercase">Parole and Probation Administration</h1>
                         <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
                     </div>
                 </div>
-                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-3/12 mx-auto bg-white shadow-md rounded-b-md flex flex-row justify-center items-center">
+                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-white shadow-md rounded-b-md flex flex-row justify-center items-center">
                     <div className="pt-5 px-14 pb-14 w-full">
                         {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
                         <form className="mt-5 text-left" onSubmit={onFormSubmit}>
                                 <label htmlFor="email" className="text-sm">Email</label>
                                 <input type="email"
-                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-4 py-3 mt-2"
+                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-3 py-2 mt-2"
                                     id="email"
                                     name="email"
                                     placeholder="user@probation.gov.ph"
                                     autoComplete="off"
                                     autoCapitalize="off"
-                                    onChange={e => onChange(e, setUsername)}
+                                    onChange={e => onChange(e, setEmail)}
                                 />
 
                             <div className="relative mt-5">
                                 <label htmlFor="password" className="text-sm">Password</label>
                                 <input type="password"
-                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-4 py-3 mt-2"
+                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-3 py-2 mt-2"
                                     id="password"
                                     name="password"
                                     placeholder="***************"
@@ -102,7 +105,7 @@ const Login = ({ history }) => {
                                 />
                             </div>
 
-                            <button type="submit" className="w-full py-3 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none rounded-lg hover:bg-light-blue-600">
+                            <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded-lg hover:bg-light-blue-600">
                                 {!signIn.isLoading ? 'Log in' : 'Loading...'}
                             </button>
                         </form>
