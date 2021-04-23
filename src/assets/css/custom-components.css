@@ -11,59 +11,15 @@
  */
 
 @layer components {
-    /* Mateial Design Input box */
-    .md-input-main {
-        @apply font-sans w-full;
+    /* Custom Dropdown */
+    .dropdown:focus-within .dropdown-menu {
+        opacity:1;
+        transform: translate(0) scale(1);
+        visibility: visible;
     }
-    .md-input-box {
-        @apply relative;
-        position: relative;
-    }
-    .md-input {
-        @apply w-full;
-        outline: none;
-    }
-    .md-label {
-        @apply absolute pointer-events-none block;
-        display: block;
-        position: absolute;
-        pointer-events: none;
-        transform-origin: top left;
-        transform: translate(0, -40px) scale(1);
-        transition: color 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms, transform 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms;
-    }
-    .md-label-focus {
-        @apply text-gt-blue-300;
-        transform: translate(0, -45px) scale(0.75);
-        transform-origin: top left;
-    }
-    .md-input-underline {
-        @apply border-0 border-b border-gray-500;
-    }
-    .md-input-underline:after {
-        @apply absolute left-0 right-0 pointer-events-none border-0 border-b-2 border-gt-blue-300;
-        position: absolute;
-        left: 0;
-        right: 0;
-        pointer-events: none;
-        bottom: -0.05rem;
-        content: "";
-        transition: transform 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms;
-        transform: scaleX(0);
-    }
-    .md-input:focus~.md-input-underline:after {
-        transform: scaleX(1);
-    }
-    .md-input:focus+.md-label, .md-input:not(:placeholder-shown)+.md-label {
-        @apply md-label-focus text-gt-blue-300 font-bold;
-        transform: translate(0, -45px) scale(0.75);
-        transform-origin: top left;
-    }
-    /* enable to leave border-bottom in modified color when the field is populated */
-    .md-input:not(:placeholder-shown)~.md-input-underline:after {
-        transform: scaleX(1);
-    }
-    /* Navbar Toggle ANIMATED X */
+
+    /* Custom Navbar Toggle */
+    /* START ANIMATED X */
     .navbar-toggle-x .icon-bar {
         /* background-color: white; */
         width: 22px;
