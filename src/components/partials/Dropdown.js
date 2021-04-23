@@ -1,7 +1,7 @@
-const Dropdown = ({ title, name = 'user@example.com', onLogOut }) =>
+const Dropdown = ({ title, name = 'user@example.com', onLogOut, onClick }) =>
     <div className="relative inline-block text-left dropdown">
         <button className="inline-flex justify-center w-full text-sm font-medium leading-5 p-1 text-gray-700 transition duration-150 ease-in-out bg-gray-50 border border-gray-300 rounded-full hover:text-gray-500 focus:outline-none focus:border-blue-300 focus:shadow-outline-blue active:bg-gray-50 active:text-gray-800"
-            type="button" aria-haspopup="true" aria-expanded="true">
+            type="button" aria-haspopup="true" aria-expanded="true" onClick={onClick}>
             {
                 title
                 || <>
@@ -11,7 +11,7 @@ const Dropdown = ({ title, name = 'user@example.com', onLogOut }) =>
 
         </button>
         <div className="opacity-0 invisible dropdown-menu transition-all duration-300 transform origin-top-right -translate-y-2 scale-95">
-            <div className="absolute right-0 w-56 mt-2 origin-top-right bg-white border border-gray-200 divide-y divide-gray-100 rounded-md shadow-sm outline-none" aria-labelledby="headlessui-menu-button-1" id="headlessui-menu-items-117" role="menu">
+            <div className="absolute right-0 w-56 mt-2 origin-top-right bg-white border border-gray-200 divide-y divide-gray-100 rounded-md shadow-sm outline-none" role="menu">
                 <div className="px-4 py-3">
                     <p className="text-sm leading-5">Signed in as</p>
                     <p className="text-sm font-medium leading-5 text-gray-900 truncate">{name}</p>
