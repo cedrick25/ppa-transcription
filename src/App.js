@@ -24,14 +24,8 @@ const Navigation = lazy(() => import('./components/partials/Navigation'));
 
 const NotFound = lazy(() => import('./components/pages/NotFound'));
 const Login = lazy(() => import('./components/pages/Login'));
-const Dashboard = lazy(() => import('./components/pages/Dashboard'));
-const PlaceBet = lazy(() => import('./components/pages/PlaceBet'));
-const Transactions = lazy(() => import('./components/pages/Transactions'));
-const BetHistory = lazy(() => import('./components/pages/BetHistory'));
-const CashIn = lazy(() => import('./components/pages/CashIn'));
-const CashOut = lazy(() => import('./components/pages/CashOut'));
-const Profile = lazy(() => import('./components/pages/Profile'));
-const Settings = lazy(() => import('./components/pages/Settings'));
+const Meetings = lazy(() => import('./components/pages/Meetings'));
+const Room = lazy(() => import('./components/pages/Room'));
 
 function App() {
     // * Dark Mode
@@ -58,14 +52,8 @@ function App() {
 
     const title = <span className="text-lg font-semibold tracking-wider text-black uppercase">Transcription</span>;
     const privateRoutes = [
-        '/dashboard',
-        '/bet/:eventid/:eventinfo/:raceid',
-        '/transactions',
-        '/bet-history',
-        '/cash-in',
-        '/cash-out',
-        '/profile',
-        '/settings',
+        '/meetings',
+        '/room/:meeting_id',
     ];
 
     return (
@@ -83,7 +71,7 @@ function App() {
                                     component={props => (
                                         <div className="flex h-screen bg-gray-100">
                                             <SideBar title={
-                                                <Link to="/dashboard">
+                                                <Link to="/meetings">
                                                     <img src={logo} alt="Logo" className="inline-block mr-3" width="36" height="32" />
                                                     {title}
                                                 </Link>
@@ -100,14 +88,8 @@ function App() {
                                                 {/* Body */}
                                                 <main className="h-full overflow-y-auto p-10 lg:p-20">
                                                     <Switch>
-                                                        <PrivateRoute exact path="/dashboard" component={Dashboard} />
-                                                        <PrivateRoute exact path="/bet/:eventid/:eventinfo/:raceid" component={PlaceBet} />
-                                                        <PrivateRoute exact path="/transactions" component={Transactions} />
-                                                        <PrivateRoute exact path="/bet-history" component={BetHistory} />
-                                                        <PrivateRoute exact path="/cash-out" component={CashOut} />
-                                                        <PrivateRoute exact path="/cash-in" component={CashIn} />
-                                                        <PrivateRoute exact path="/profile" component={Profile} />
-                                                        <PrivateRoute exact path="/settings" component={Settings} />
+                                                        <PrivateRoute exact path="/meetings" component={Meetings} />
+                                                        <PrivateRoute exact path="/room/:meeting_id" component={Room} />
                                                     </Switch>
                                                 </main>
                                             </div>

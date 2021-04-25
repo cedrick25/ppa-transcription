@@ -43,7 +43,7 @@ const Login = ({ history }) => {
             setAuthToken(token);
             setCurrentUser(authDispatch, email);
 
-            history.replace('/dashboard');
+            history.replace('/meetings');
         },
         onError: (error) => {
             const { message } = error.response.data;
@@ -67,7 +67,7 @@ const Login = ({ history }) => {
 
     return (
         auth.user
-            ? <Redirect to='/dashboard' />
+            ? <Redirect to='/meetings' />
             : <main className="min-h-screen bg-gray-100 flex flex-col justify-center py-5">
                 <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
                     <img src={logo} alt="Logo" className="w-24 h-24 my-auto"/>
