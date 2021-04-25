@@ -76,36 +76,38 @@ const Login = ({ history }) => {
                         <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
                     </div>
                 </div>
-                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-white shadow-md rounded-b-md flex flex-row justify-center items-center">
+                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
                     <div className="pt-5 px-14 pb-14 w-full">
                         {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
                         <form className="mt-5 text-left" onSubmit={onFormSubmit}>
                                 <label htmlFor="email" className="text-sm">Email</label>
                                 <input type="email"
-                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-3 py-2 mt-2"
+                                    className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
                                     id="email"
                                     name="email"
                                     placeholder="user@probation.gov.ph"
                                     autoComplete="off"
                                     autoCapitalize="off"
                                     onChange={e => onChange(e, setEmail)}
+                                    required
                                 />
 
                             <div className="relative mt-5">
                                 <label htmlFor="password" className="text-sm">Password</label>
                                 <input type="password"
-                                    className="text-black bg-white relative w-full border border-gray-300 placeholder-gray-400 rounded-lg focus:border-light-blue-500 focus:outline-none px-3 py-2 mt-2"
+                                    className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
                                     id="password"
                                     name="password"
                                     placeholder="***************"
                                     autoComplete="off"
                                     autoCapitalize="off"
                                     onChange={e => onChange(e, setPassword)}
+                                    required
                                 />
                             </div>
 
-                            <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded-lg hover:bg-light-blue-600">
+                            <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">
                                 {!signIn.isLoading ? 'Log in' : 'Loading...'}
                             </button>
                         </form>

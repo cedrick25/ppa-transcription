@@ -98,7 +98,7 @@ function App() {
                                                 </Header>
 
                                                 {/* Body */}
-                                                <main className="h-full overflow-y-auto p-8">
+                                                <main className="h-full overflow-y-auto p-10 lg:p-20">
                                                     <Switch>
                                                         <PrivateRoute exact path="/dashboard" component={Dashboard} />
                                                         <PrivateRoute exact path="/bet/:eventid/:eventinfo/:raceid" component={PlaceBet} />

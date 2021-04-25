@@ -67,7 +67,9 @@ module.exports = {
         }
     },
     variants: {
-        extend: {},
+        extend: {
+            borderColor: ['focus-within', 'group-focus'],
+        },
     },
     plugins: [],
 }

@@ -9,7 +9,7 @@ const NotFound = () => {
                     <p className="text-2xl md:text-3xl font-light leading-normal">Sorry we couldn't find this page.</p>
                     <p className="mb-8">But dont worry, you can find plenty of other things on our homepage.</p>
                     
-                    <Link to="/" className="px-4 inline py-2 text-sm font-medium leading-5 shadow text-white transition-colors duration-150 border border-transparent rounded-lg focus:outline-none focus:shadow-outline-blue bg-blue-600 active:bg-blue-600 hover:bg-blue-700">Back to Home</Link>
+                    <Link to="/" className="px-4 inline py-2 text-sm font-medium leading-5 shadow text-white transition-colors duration-150 border border-transparent rounded-lg focus:outline-none focus:shadow-outline-blue bg-light-blue-500 active:bg-blue-600 hover:bg-light-blue-700">Back to Home</Link>
                 </div>
             </div>
         </div>

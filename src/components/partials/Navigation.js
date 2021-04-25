@@ -36,7 +36,7 @@ const Navigation = () => {
         navItems.map(item => 
             <NavLink to={item.link} key={item.link}
                 className="flex items-center px-6 py-3 mb-1 text-sm font-semibold text-gray-500 bg-white hover:text-black focus:text-black focus:outline-none border-l-4 border-white transition-colors duration-150 -rounded-md"
-                activeClassName="text-black border-blue-500"
+                activeClassName="text-light-blue-500 border-light-blue-500"
             >
                 {item.icon}
                 {item.title}

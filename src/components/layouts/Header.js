@@ -36,10 +36,22 @@ const Header = ({ title, children }) => {
                         </div>
 
                         <Dropdown
-                            name={auth.user}
-                            onLogOut={() => logOutUser(dispatch)}
                             onClick={() => setIsOpen(false)}
-                        />
+                            toggleClassName="rounded-full shadow"
+                            dropdownClassName="w-48"
+                        >
+                            <div className="px-4 py-3">
+                                <p className="text-sm leading-5">Signed in as</p>
+                                <p className="text-sm font-medium leading-5 text-gray-900 truncate">{auth.user}</p>
+                            </div>
+                            <div className="py-1">
+                                {/* <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer" role="menuitem" >Account settings</span> */}
+                                <span role="menuitem" tabIndex="-1" className="flex justify-between w-full px-4 py-2 text-sm leading-5 text-left text-gray-700 cursor-not-allowed opacity-50" aria-disabled="true">Account settings</span>
+                            </div>
+                            <div className="py-1">
+                                <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer hover:bg-cool-gray-50" role="menuitem" onClick={() => logOutUser(dispatch)}>Sign out</span>
+                            </div>
+                        </Dropdown>
                     </div>
                 </div>
             </header>
