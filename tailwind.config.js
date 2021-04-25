@@ -6,7 +6,12 @@ module.exports = {
     purge: ['./src/**/*.{js,jsx,ts,tsx}', './public/index.html'],
     darkMode: 'class', // or 'media' or 'class'
     theme: {
-        extend: {},
+        extend: {
+            width: {
+                '108': '27rem',
+                '120': '30rem',
+            },
+        },
         colors: {
             transparent: 'transparent',
             current: 'currentColor',

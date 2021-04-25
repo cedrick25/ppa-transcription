@@ -69,14 +69,14 @@ const Login = ({ history }) => {
         auth.user
             ? <Redirect to='/meetings' />
             : <main className="min-h-screen bg-gray-100 flex flex-col justify-center py-5">
-                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
+                <div className="w-11/12 sm:w-120 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
                     <img src={logo} alt="Logo" className="w-24 h-24 my-auto"/>
                     <div className="flex-grow flex flex-col justify-center pl-5">
                         <h1 className="text-sm text-black font-semibold uppercase">Parole and Probation Administration</h1>
                         <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
                     </div>
                 </div>
-                <div className="w-11/12 sm:w-9/12 md:w-7/12 lg:w-5/12 xl:w-4/12 2xl:w-3/12 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
+                <div className="w-11/12 sm:w-120 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
                     <div className="pt-5 px-14 pb-14 w-full">
                         {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
