@@ -74,7 +74,7 @@ const Meetings = ({ history }) => {
                     <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
-                        placeholder="Search User by Username"
+                        placeholder="Search Meetings by Name"
                     />
                 </div>
             </div>

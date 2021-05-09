@@ -73,6 +73,7 @@ module.exports = {
     },
     variants: {
         extend: {
+            textColor: ['focus-within', 'group-focus'],
             borderColor: ['focus-within', 'group-focus'],
             borderWidth: ['last'],
         },
