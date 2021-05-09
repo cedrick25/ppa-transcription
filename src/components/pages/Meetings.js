@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import Dropdown from '../partials/Dropdown';
+import SearchBox from '../partials/SearchBox';
 
 // import Modal from '../partials/Modal';
 
 const Meetings = ({ history }) => {
-    const pageSize = 5;
-    const [page,] = useState(1);
+    const limit = 5;
+    const [offset, setOffset] = useState(0);
+    const [query, setQuery] = useState('');
     // const [isModalVisible, setIsModalVisible] = useState(false);
     // const [username, setUsername] = useState();
     // const [orders, setOrders] = useState();
@@ -22,17 +24,32 @@ const Meetings = ({ history }) => {
     //     setIsModalVisible(true);
     // };
 
-    const getOrders = pageNo => {
-        const params = {
-            pageSize,
-            pageNo,
-        };
+    
+    const getMeetings = (offset, query) => axios.get(`/Meetings/fetchAllMeetings/limit/${limit}/offset/${offset}/like/${query}`);
+    
+    const { 
+        isLoading, 
+        isError, 
+        data: response,
+        error, 
+        // refetch,
+    } = useQuery(['orders', offset, query], () => getMeetings(offset, query), { 
+        retry: false,
+        keepPreviousData : true,
+        staleTime: 'Infinity'
+    });
+    
+    const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
-        return axios.get('/Meetings/fetchAllMeetings', { params });
+    const handleSearchInput = (e, callback) => {
+        // Do not accept spaces
+        if (e.currentTarget.value.includes(' '))
+            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
+
+        callback(e.target.value);
+        setOffset(0);
     };
-
-    const { isLoading, isError, data: response, error, refetch } = useQuery(['orders', page], () => getOrders(page));
-
+    
     const joinMeeting = useMutation(data => axios.post(`/Meetings/joinMeeting`, data), {
         onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
     });
@@ -43,6 +60,8 @@ const Meetings = ({ history }) => {
 
     // const updateOrderStatus = useMutation(data => axios.post(`/api/orders/status/${data.orderid}`, { status: data.status }));
 
+    // useEffect(() => console.log(error), [error])
+
     return (
         <div>
             <div className="flex justify-between">
@@ -52,20 +71,11 @@ const Meetings = ({ history }) => {
 
             <div className="w-full mt-8 mb-4 flex justify-end text-sm">
                 <div className="w-full md:w-4/12 xl:w-3/12">
-                    <div className="flex group text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 mt-2 ease-linear transition-all duration-20 shadow focus-within:border-light-blue-400 focus-within:shadow-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input type="email"
-                            className="ml-3 focus:outline-none flex-grow"
-                            id="email"
-                            name="email"
-                            placeholder="Search Meetings"
-                            autoComplete="off"
-                            autoCapitalize="off"
-                            required
-                        />
-                    </div>
+                    <SearchBox
+                        value={query}
+                        onChange={e => handleSearchInput(e, setQuery)}
+                        placeholder="Search User by Username"
+                    />
                 </div>
             </div>
 
@@ -76,7 +86,8 @@ const Meetings = ({ history }) => {
                     )
                     : isError
                         ? (
-                            <div>Error: {error.message}</div>
+                            // <div>Error: {error.message}</div>
+                            <div>No results found.</div>
                         )
                         : response.data.payload.length > 0
                             ? (
@@ -138,44 +149,29 @@ const Meetings = ({ history }) => {
                                             pageLinkClassName={'px-3 py-2 mw-14 cursor-pointer hover:bg-gray-200 select-none'}
                                             activeClassName={'flex items-stretch'}
                                             activeLinkClassName={'px-3 py-2 text-white bg-light-blue-500 mw-14 cursor-pointer hover:bg-light-blue-500'}
-                                            previousLabel={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                          </svg>}
+                                            previousLabel={
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                                                </svg>
+                                            }
                                             previousClassName={'flex items-stretch text-gray-500'}
                                             previousLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-l hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                            nextLabel={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                          </svg>}
+                                            nextLabel={
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                                </svg>
+                                            }
                                             nextClassName={'flex items-stretch text-gray-500'}
                                             nextLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-r hover:bg-gray-200 hover:text-gray-700 select-none'}
                                             breakLabel={'...'}
                                             breakClassName={'text-gray-500 px-3 py-2 mw-14 cursor-pointer'}
-                                            pageCount={10}
                                             marginPagesDisplayed={2}
+                                            forcePage={offset / limit}
                                             pageRangeDisplayed={5}
-                                            // onPageChange={}
+                                            pageCount={response.data.totalPages}
+                                            onPageChange={handlePageClick}
                                         />
                                     </div>
-
-                                    {/* <div className="pagination flex justify-center items-center my-3">
-                                        <button
-                                            className="text-white bg-gray-700 hover:bg-gray-900 disabled:bg-gray-400 focus:outline-none px-2 py-1 text-sm font-semibold rounded-md"
-                                            onClick={() => setPage(page - 1)}
-                                            disabled={isLoading || page === 1}
-                                        >
-                                            Prev
-                                         </button>
-                                        <div className="px-3 text-sm font-semibold">{page + ' / ' + response.data.totalPages}</div>
-                                        <button
-                                            className="text-white bg-gray-700 hover:bg-gray-900 disabled:bg-gray-400 focus:outline-none px-2 py-1 text-sm font-semibold rounded-md"
-                                            onClick={() => {
-                                                setPage(page + 1)
-                                            }}
-                                            disabled={isLoading || response.data.totalPages === page}
-                                        >
-                                            Next
-                                        </button>
-                                    </div> */}
 
                                     {/* <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="Order Details">
                                         <div className="flex flex-col w-full">

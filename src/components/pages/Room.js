@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useQuery, useMutation } from 'react-query';
+import { useQuery } from 'react-query';
 import { useParams } from "react-router-dom";
-import ReactPaginate from 'react-paginate';
+// import ReactPaginate from 'react-paginate';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import Dropdown from '../partials/Dropdown';
+// import Dropdown from '../partials/Dropdown';
 
 // import Modal from '../partials/Modal';
 
@@ -34,11 +34,13 @@ const Room = ({ history }) => {
         return axios.post('/Meetings/listAllTranscription', params);
     };
 
-    const { isLoading, isError, data: response, error, refetch } = useQuery(['orders', page], () => getOrders(page));
+    const { isLoading, isError, data: response, error, 
+        // refetch 
+    } = useQuery(['orders', page], () => getOrders(page));
 
-    const joinMeeting = useMutation(data => axios.post(`/Meetings/joinMeeting`, data), {
-        onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
-    });
+    // const joinMeeting = useMutation(data => axios.post(`/Meetings/joinMeeting`, data), {
+    //     onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
+    // });
 
     // const deleteOrder = useMutation(data => axios.delete(`/api/orders/${data.orderid}`), {
     //     onSettled: refetch
