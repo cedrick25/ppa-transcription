@@ -1,11 +1,11 @@
 import classnames from 'classnames';
 
-const Alert = ({ type = 'info', title = 'Alert', children, className: otherClasses }) => {
+const Alert = ({ type = 'info', title = 'Alert', children, className: otherClasses, showIcon = true }) => {
     const alertIcon = type => {
         switch (type) {
             case 'error':
                 return (
-                    <div className="alert-icon flex items-center bg-red-100 border-2 border-red-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
+                    <div className="alert-icon mr-4 flex items-center bg-red-100 border-2 border-red-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
                         <span className="text-red-500">
                             <svg fill="currentColor"
                                 viewBox="0 0 20 20"
@@ -19,7 +19,7 @@ const Alert = ({ type = 'info', title = 'Alert', children, className: otherClass
                 );
             case 'success':
                 return (
-                    <div className="alert-icon flex items-center bg-green-100 border-2 border-green-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
+                    <div className="alert-icon mr-4 flex items-center bg-green-100 border-2 border-green-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
                         <span className="text-green-500">
                             <svg fill="currentColor"
                                 viewBox="0 0 20 20"
@@ -33,7 +33,7 @@ const Alert = ({ type = 'info', title = 'Alert', children, className: otherClass
                 );
             case 'warning':
                 return (
-                    <div className="alert-icon flex items-center bg-yellow-100 border-2 border-yellow-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
+                    <div className="alert-icon mr-4 flex items-center bg-yellow-100 border-2 border-yellow-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
                         <span className="text-yellow-500">
                             <svg fill="currentColor"
                                 viewBox="0 0 20 20"
@@ -47,7 +47,7 @@ const Alert = ({ type = 'info', title = 'Alert', children, className: otherClass
                 );
             default:
                 return (
-                    <div className="alert-icon flex items-center bg-blue-100 border-2 border-blue-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
+                    <div className="alert-icon mr-4 flex items-center bg-blue-100 border-2 border-blue-500 justify-center h-10 w-10 flex-shrink-0 rounded-full">
                         <span className="text-blue-500">
                             <svg fill="currentColor"
                                 viewBox="0 0 20 20"
@@ -73,8 +73,8 @@ const Alert = ({ type = 'info', title = 'Alert', children, className: otherClass
             },
             otherClasses
         )}>
-            {alertIcon(type)}
-            <div className="alert-content ml-4">
+            {showIcon && alertIcon(type)}
+            <div className="alert-content">
                 <div className={classnames(
                     'alert-title font-semibold text-lg',
                     {

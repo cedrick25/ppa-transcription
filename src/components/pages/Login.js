@@ -78,7 +78,7 @@ const Login = ({ history }) => {
                 </div>
                 <div className="w-11/12 sm:w-120 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
                     <div className="pt-5 px-14 pb-14 w-full">
-                        {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md">{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
+                        {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
                         <form className="mt-5 text-left" onSubmit={onFormSubmit}>
                                 <label htmlFor="email" className="text-sm">Email</label>

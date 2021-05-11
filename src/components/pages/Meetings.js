@@ -1,38 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import Dropdown from '../partials/Dropdown';
 import SearchBox from '../partials/SearchBox';
+import Alert from '../partials/Alert';
 
-// import Modal from '../partials/Modal';
+import Modal from '../partials/Modal';
 
 const Meetings = ({ history }) => {
     const limit = 5;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
-    // const [isModalVisible, setIsModalVisible] = useState(false);
-    // const [username, setUsername] = useState();
-    // const [orders, setOrders] = useState();
-    // const [status, setStatus] = useState();
 
-    // const showModal = (username, orders, status) => {
-    //     setUsername(username);
-    //     setOrders(orders);
-    //     setStatus(status);
-    //     setIsModalVisible(true);
-    // };
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [meetingId, setMeetingId] = useState('');
+    const [meetingName, setMeetingName] = useState('');
+    const [scheduleDate, setScheduleDate] = useState('');
+    const [scheduleStart, setScheduleStart] = useState('');
+    const [scheduleEnd, setScheduleEnd] = useState('');
+    const [errors, setErrors] = useState([]);
 
-    
+    const showModal = (
+        meetingId = '', 
+        meetingName = '',
+        scheduleDate = '',
+        scheduleStart = '',
+        scheduleEnd = '',
+    ) => {
+        setErrors([]);
+        setMeetingId(meetingId);
+        setMeetingName(meetingName);
+        setScheduleDate(scheduleDate);
+        setScheduleStart(scheduleStart);
+        setScheduleEnd(scheduleEnd);
+        setIsModalVisible(true);
+    };
+
     const getMeetings = (offset, query) => axios.get(`/Meetings/fetchAllMeetings/limit/${limit}/offset/${offset}/like/${query}`);
     
     const { 
         isLoading, 
         isError, 
         data: response,
-        error, 
-        // refetch,
+        // error, 
+        refetch,
     } = useQuery(['orders', offset, query], () => getMeetings(offset, query), { 
         retry: false,
         keepPreviousData : true,
@@ -54,19 +67,42 @@ const Meetings = ({ history }) => {
         onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
     });
 
-    // const deleteOrder = useMutation(data => axios.delete(`/api/orders/${data.orderid}`), {
-    //     onSettled: refetch
-    // });
+    const validateForm = e => {
+        e.preventDefault();
+        
+        let validationErrors = [];
 
-    // const updateOrderStatus = useMutation(data => axios.post(`/api/orders/status/${data.orderid}`, { status: data.status }));
+        if (!meetingName)   validationErrors.push('Meeting Name is required');
+        if (!scheduleDate)  validationErrors.push('Schedule Date is required');
+        if (!scheduleStart) validationErrors.push('Start Time is required');
+        if (!scheduleEnd)   validationErrors.push('End Time is required');
 
-    // useEffect(() => console.log(error), [error])
+        setErrors(validationErrors);
+
+        if (validationErrors.length < 1) {
+            upsertMeeting.mutate({
+                M_ID: meetingId,
+                M_NAME: meetingName,
+                M_SCHEDULE_DATE: scheduleDate,
+                M_SCHEDULE_START: scheduleStart,
+                M_SCHEDULE_END: scheduleEnd,
+            });
+        }
+    };
+    const upsertMeeting = useMutation(data => axios.post(`/Meetings/${data.M_ID === '' ? 'createMeeting' : 'updateMeeting'}`, data), { 
+        onSuccess: refetch,
+        onError: (error) => {
+            const { errors, message } = error.response.data;
+
+            setErrors(errors ? Object.values(errors) : [message]);
+        },
+    });
 
     return (
         <div>
             <div className="flex justify-between">
                 <h1 className="text-gray-500 text-xl font-bold uppercase">Meetings</h1>
-                <button type="button" className="pl-3 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">+ New Meeting</button>
+                <button type="button" className="pl-3 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => showModal()}>+ New Meeting</button>
             </div>
 
             <div className="w-full mt-8 mb-4 flex justify-end text-sm">
@@ -97,6 +133,7 @@ const Meetings = ({ history }) => {
                                             <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase">
                                                 <tr>
                                                     <th className="px-6 py-3 font-semibold">Name</th>
+                                                    <th className="px-6 py-3 font-semibold">Date</th>
                                                     <th className="px-6 py-3 font-semibold">Schedule</th>
                                                     <th className="px-6 py-3 font-semibold">Host</th>
                                                     <th className="px-6 py-3 font-semibold">Actions</th>
@@ -107,9 +144,10 @@ const Meetings = ({ history }) => {
                                                     response.data.payload.map(meeting => {
                                                         const {
                                                             M_ID,
+                                                            M_NAME,
+                                                            M_SCHEDULE_DATE,
                                                             M_SCHEDULE_START,
                                                             M_SCHEDULE_END,
-                                                            M_NAME,
                                                             UAD_FNAME,
                                                             UAD_LNAME,
                                                         } = meeting;
@@ -117,7 +155,8 @@ const Meetings = ({ history }) => {
                                                         return (
                                                             <tr key={M_ID} className="">
                                                                 <td className="px-6 py-3">{M_NAME}</td>
-                                                                <td className="px-6 py-3">{`${dayjs(M_SCHEDULE_START).format('MMM DD, YYYY h:mm A')} - ${dayjs(M_SCHEDULE_END).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                                <td className="px-6 py-3">{`${dayjs(M_SCHEDULE_DATE).format('MMM DD, YYYY')}`}</td>
+                                                                <td className="px-6 py-3">{`${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_START).format('h:mm A')} - ${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_END).format('h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
                                                                 <td className="px-6 py-3 flex justify-between">
                                                                     <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting.mutate({ M_ID, UA_ID: 1 })}>Join</button>
@@ -129,8 +168,8 @@ const Meetings = ({ history }) => {
                                                                         dropdownClassName="-mt-7 right-7"
                                                                     >
                                                                         <div className="py-1">
-                                                                            <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50" role="menuitem" >Edit</span>
-                                                                            <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50" role="menuitem" >Minutes</span>
+                                                                            <button className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
+                                                                            <button className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
                                                                         </div>
                                                                     </Dropdown>
                                                                 </td>
@@ -172,25 +211,39 @@ const Meetings = ({ history }) => {
                                             onPageChange={handlePageClick}
                                         />
                                     </div>
+                                    
+                                    {/* Create / Update Meeting Modal */}
+                                    <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title={`${meetingId === '' ? 'Create' : 'Edit'} Meeting`}>
+                                        <form action="" onSubmit={validateForm}>
+                                            <div className="flex flex-col w-full pt-3">
+                                                {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err}</p>)}</Alert>}
 
-                                    {/* <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="Order Details">
-                                        <div className="flex flex-col w-full">
-                                            <div className="mt-5 w-full flex">
-                                                <div className="w-1/2">
-                                                    <p className="font-semibold text-sm">Ordered by:</p>
-                                                    <p>{username}</p>
+                                                <div className="my-3">
+                                                    <label htmlFor="meeting_name" className="font-semibold text-sm">Name</label>
+                                                    <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} required/>
                                                 </div>
-                                                <div className="w-1/2">
-                                                    <p className="font-semibold text-sm">Status:</p>
-                                                    <p className="capitalize">{status}</p>
+                                                
+                                                <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
+                                                <div className="flex flex-col md:flex-row">
+                                                    <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
+                                                        <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} onChange={e => setScheduleDate(e.target.value)} required/>
+                                                        <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
+                                                    </div>
+                                                    <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
+                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required/>
+                                                        <label htmlFor="schedule_start" className="font-semibold text-gray-600 text-xs mt-1 ml-1">Start</label>
+                                                    </div>
+                                                    <div className="w-full md:w-1/3 px-0 md:pl-1 mb-3">
+                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} onChange={e => setScheduleEnd(e.target.value)} required/>
+                                                        <label htmlFor="schedule_end" className="font-semibold text-gray-600 text-xs mt-1 ml-1">End</label>
+                                                    </div>
+                                                </div>
+                                                <div className="mt-5 flex">
+                                                    <button type="submit" className="ml-auto px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm">{meetingId === '' ? 'Create' : 'Update'}</button>
                                                 </div>
                                             </div>
-                                            <div className="my-5 w-full">
-                                                <p className="font-semibold text-sm">Orders:</p>
-                                                <p dangerouslySetInnerHTML={{__html: orders}}></p>
-                                            </div>
-                                        </div>
-                                    </Modal> */}
+                                        </form>
+                                    </Modal>
                                 </>
                             )
                             : <div>No results found.</div>
