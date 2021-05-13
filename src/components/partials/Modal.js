@@ -11,13 +11,13 @@ const Modal = ({ visible = false, onClose, title, children, className }) => {
     }, [visible])
 
     return (
-        <div className={classnames('transition duration-5000 ease-in items-center justify-center fixed left-0 bottom-0 w-full h-full bg-gray-600 bg-opacity-70 z-50', {
+        <div className={classnames('items-center justify-center fixed left-0 bottom-0 w-full h-full bg-gray-600 bg-opacity-70 z-50', {
             'flex': isModalVisible,
             'hidden': !isModalVisible,
             ...className
         })}>
-            <div className="bg-white rounded w-3/4 md:w-1/2 lg:2/3 xl:w-1/3">
-                <div className="flex flex-col items-start px-8 py-5">
+            <div className="bg-white rounded w-full sm:w-3/4 md:w-1/2 lg:2/3 xl:w-1/3 mx-2">
+                <div className="flex flex-col items-start px-8 py-5 w-full">
                     <div className="flex items-center w-full">
                         <div className="text-gray-900 font-medium text-lg">{title}</div>
                         <svg onClick={onClose || hideModal}className="ml-auto fill-current text-gray-700 w-6 h-6 cursor-pointer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">

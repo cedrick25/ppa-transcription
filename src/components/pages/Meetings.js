@@ -6,8 +6,8 @@ import dayjs from 'dayjs';
 import Dropdown from '../partials/Dropdown';
 import SearchBox from '../partials/SearchBox';
 import Alert from '../partials/Alert';
-
 import Modal from '../partials/Modal';
+import TableLoader from '../partials/placeholders/TableLoader';
 
 const Meetings = ({ history }) => {
     const limit = 5;
@@ -20,38 +20,44 @@ const Meetings = ({ history }) => {
     const [scheduleDate, setScheduleDate] = useState('');
     const [scheduleStart, setScheduleStart] = useState('');
     const [scheduleEnd, setScheduleEnd] = useState('');
+    const [message, setMessage] = useState('');
     const [errors, setErrors] = useState([]);
 
+    const resetAlerts = () => {
+        setErrors([]);
+        setMessage('');
+    };
+
     const showModal = (
-        meetingId = '', 
+        meetingId = '',
         meetingName = '',
         scheduleDate = '',
         scheduleStart = '',
         scheduleEnd = '',
     ) => {
-        setErrors([]);
         setMeetingId(meetingId);
         setMeetingName(meetingName);
         setScheduleDate(scheduleDate);
         setScheduleStart(scheduleStart);
         setScheduleEnd(scheduleEnd);
+
         setIsModalVisible(true);
     };
 
     const getMeetings = (offset, query) => axios.get(`/Meetings/fetchAllMeetings/limit/${limit}/offset/${offset}/like/${query}`);
-    
-    const { 
-        isLoading, 
-        isError, 
+
+    const {
+        isLoading,
+        isError,
         data: response,
         // error, 
         refetch,
-    } = useQuery(['orders', offset, query], () => getMeetings(offset, query), { 
+    } = useQuery(['orders', offset, query], () => getMeetings(offset, query), {
         retry: false,
-        keepPreviousData : true,
+        keepPreviousData: true,
         staleTime: 'Infinity'
     });
-    
+
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
@@ -62,20 +68,20 @@ const Meetings = ({ history }) => {
         callback(e.target.value);
         setOffset(0);
     };
-    
-    const joinMeeting = useMutation(data => axios.post(`/Meetings/joinMeeting`, data), {
-        onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
+
+    const joinMeeting = useMutation(data => axios.get(`/Meetings/joinMeeting/M_ID/${data.M_ID}`), {
+        onMutate: data => history.replace(`/room/${data.M_ID}`)
     });
 
     const validateForm = e => {
         e.preventDefault();
-        
+
         let validationErrors = [];
 
-        if (!meetingName)   validationErrors.push('Meeting Name is required');
-        if (!scheduleDate)  validationErrors.push('Schedule Date is required');
+        if (!meetingName) validationErrors.push('Meeting Name is required');
+        if (!scheduleDate) validationErrors.push('Schedule Date is required');
         if (!scheduleStart) validationErrors.push('Start Time is required');
-        if (!scheduleEnd)   validationErrors.push('End Time is required');
+        if (!scheduleEnd) validationErrors.push('End Time is required');
 
         setErrors(validationErrors);
 
@@ -89,9 +95,23 @@ const Meetings = ({ history }) => {
             });
         }
     };
-    const upsertMeeting = useMutation(data => axios.post(`/Meetings/${data.M_ID === '' ? 'createMeeting' : 'updateMeeting'}`, data), { 
-        onSuccess: refetch,
-        onError: (error) => {
+
+    const upsertMeeting = useMutation(data => axios.post(`/Meetings/${data.M_ID === '' ? 'createMeeting' : 'updateMeeting'}`, data), {
+        onSuccess: response => {
+            const operation = response.data.message === 'SUCCESS INSERTING DATA!' ? 'Added' : 'Updated';
+            setMessage(`Meeting ${operation}!`);
+
+            if (operation === 'Added') {
+                setMeetingId('');
+                setMeetingName('');
+                setScheduleDate('');
+                setScheduleStart('');
+                setScheduleEnd('');
+            }
+
+            refetch();
+        },
+        onError: error => {
             const { errors, message } = error.response.data;
 
             setErrors(errors ? Object.values(errors) : [message]);
@@ -105,7 +125,7 @@ const Meetings = ({ history }) => {
                 <button type="button" className="pl-3 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => showModal()}>+ New Meeting</button>
             </div>
 
-            <div className="w-full mt-8 mb-4 flex justify-end text-sm">
+            <div className="mt-8 mb-4 flex justify-end text-sm">
                 <div className="w-full md:w-4/12 xl:w-3/12">
                     <SearchBox
                         value={query}
@@ -117,25 +137,20 @@ const Meetings = ({ history }) => {
 
             {
                 isLoading
-                    ? (
-                        <div>Loading...</div>
-                    )
+                    ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', 'Actions']} rowCount={limit} />
                     : isError
-                        ? (
-                            // <div>Error: {error.message}</div>
-                            <div>No results found.</div>
-                        )
+                        ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         : response.data.payload.length > 0
                             ? (
                                 <>
-                                    <div className="w-full overflow-y-hidden overflow-x-auto">
-                                        <table className="text-gray-600 w-full text-left bg-white shadow-md rounded-md text-sm mb-5">
+                                    <div className="w-full overflow-y-hidden overflow-x-auto mb-5">
+                                        <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm mb-2">
                                             <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase">
                                                 <tr>
-                                                    <th className="px-6 py-3 font-semibold">Name</th>
+                                                    <th className="px-6 py-3 font-semibold w-72">Name</th>
                                                     <th className="px-6 py-3 font-semibold">Date</th>
                                                     <th className="px-6 py-3 font-semibold">Schedule</th>
-                                                    <th className="px-6 py-3 font-semibold">Host</th>
+                                                    <th className="px-6 py-3 font-semibold w-72">Host</th>
                                                     <th className="px-6 py-3 font-semibold">Actions</th>
                                                 </tr>
                                             </thead>
@@ -155,23 +170,25 @@ const Meetings = ({ history }) => {
                                                         return (
                                                             <tr key={M_ID} className="">
                                                                 <td className="px-6 py-3">{M_NAME}</td>
-                                                                <td className="px-6 py-3">{`${dayjs(M_SCHEDULE_DATE).format('MMM DD, YYYY')}`}</td>
-                                                                <td className="px-6 py-3">{`${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_START).format('h:mm A')} - ${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_END).format('h:mm A')}`}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(M_SCHEDULE_DATE).format('MMM DD, YYYY')}`}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_START).format('h:mm A')} - ${dayjs(M_SCHEDULE_DATE + ' ' + M_SCHEDULE_END).format('h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
-                                                                <td className="px-6 py-3 flex justify-between">
-                                                                    <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting.mutate({ M_ID, UA_ID: 1 })}>Join</button>
+                                                                <td className="px-6 py-3">
+                                                                    <div className="flex justify-between items-middle">
+                                                                        <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting.mutate({ M_ID })}>Join</button>
 
-                                                                    <Dropdown
-                                                                        title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                                            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                                                        </svg>}
-                                                                        dropdownClassName="-mt-7 right-7"
-                                                                    >
-                                                                        <div className="py-1">
-                                                                            <button className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
-                                                                            <button className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
-                                                                        </div>
-                                                                    </Dropdown>
+                                                                        <Dropdown
+                                                                            title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                                                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                                                            </svg>}
+                                                                            dropdownClassName="-mt-7 right-7"
+                                                                        >
+                                                                            <div className="py-1">
+                                                                                <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
+                                                                                <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
+                                                                            </div>
+                                                                        </Dropdown>
+                                                                    </div>
                                                                 </td>
                                                             </tr>
                                                         );
@@ -180,7 +197,7 @@ const Meetings = ({ history }) => {
                                             </tbody>
                                         </table>
                                     </div>
-                                    
+
                                     <div className="w-full flex justify-end overflow-x-auto md:overflow-visible">
                                         <ReactPaginate
                                             containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
@@ -211,38 +228,40 @@ const Meetings = ({ history }) => {
                                             onPageChange={handlePageClick}
                                         />
                                     </div>
-                                    
+
                                     {/* Create / Update Meeting Modal */}
                                     <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title={`${meetingId === '' ? 'Create' : 'Edit'} Meeting`}>
-                                        <form action="" onSubmit={validateForm}>
-                                            <div className="flex flex-col w-full pt-3">
-                                                {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err}</p>)}</Alert>}
+                                        <div className="flex flex-col w-full pt-3">
+                                            {(errors.length > 0) && <Alert type="error" title="Error" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err}</p>)}</Alert>}
 
+                                            {message && <Alert type="success" title="Success" showIcon={false}>{message}</Alert>}
+
+                                            <form action="" onSubmit={validateForm}>
                                                 <div className="my-3">
                                                     <label htmlFor="meeting_name" className="font-semibold text-sm">Name</label>
-                                                    <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} required/>
+                                                    <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} autocomplete="off" required />
                                                 </div>
-                                                
+
                                                 <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
                                                 <div className="flex flex-col md:flex-row">
                                                     <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                                        <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} onChange={e => setScheduleDate(e.target.value)} required/>
+                                                        <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={dayjs().format('YYYY-MM-DD')} onChange={e => setScheduleDate(e.target.value)} required />
                                                         <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
                                                     </div>
                                                     <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required/>
+                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required />
                                                         <label htmlFor="schedule_start" className="font-semibold text-gray-600 text-xs mt-1 ml-1">Start</label>
                                                     </div>
                                                     <div className="w-full md:w-1/3 px-0 md:pl-1 mb-3">
-                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} onChange={e => setScheduleEnd(e.target.value)} required/>
+                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} min={scheduleStart} onChange={e => setScheduleEnd(e.target.value)} required disabled={!scheduleStart} />
                                                         <label htmlFor="schedule_end" className="font-semibold text-gray-600 text-xs mt-1 ml-1">End</label>
                                                     </div>
                                                 </div>
                                                 <div className="mt-5 flex">
-                                                    <button type="submit" className="ml-auto px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm">{meetingId === '' ? 'Create' : 'Update'}</button>
+                                                    <button type="submit" className="ml-auto px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm" onClick={resetAlerts}>{meetingId === '' ? 'Create' : 'Update'}</button>
                                                 </div>
-                                            </div>
-                                        </form>
+                                            </form>
+                                        </div>
                                     </Modal>
                                 </>
                             )
