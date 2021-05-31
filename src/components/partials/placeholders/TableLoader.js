@@ -6,18 +6,22 @@ const TableLoader = ({
         <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-200 uppercase">
             <tr>
                 {
-                    headers.map(header => <th className="px-6 py-3 font-semibold"><span className="bg-gray-200 rounded animate-pulse">{header}</span></th>)
+                    headers.map(header => 
+                        <th key={header} className="px-6 py-3 font-semibold">
+                            <span className="bg-gray-200 rounded animate-pulse">{header}</span>
+                        </th>
+                    )
                 }
             </tr>
         </thead>
         <tbody>
             {
-                [...Array(rowCount).keys()].map(k => 
-                    <tr key={k}>
+                [...Array(rowCount).keys()].map(row => 
+                    <tr key={row}>
                         {
-                            [...Array(headers.length).keys()].map(k => 
-                                <th className="px-6 py-4">
-                                    <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                            [...Array(headers.length).keys()].map(col => 
+                                <th key={col} className="px-6 py-4">
+                                    <div className="h-5 bg-gray-200 rounded animate-pulse"></div>
                                 </th>
                             )
                         }

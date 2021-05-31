@@ -1,79 +1,85 @@
+import { useParams } from "react-router-dom";
 import { useState } from 'react';
 import { useQuery } from 'react-query';
-import { useParams } from "react-router-dom";
-// import ReactPaginate from 'react-paginate';
+import ReactPaginate from 'react-paginate';
+import SearchBox from '../partials/SearchBox';
 import axios from 'axios';
 import dayjs from 'dayjs';
-// import Dropdown from '../partials/Dropdown';
-
-// import Modal from '../partials/Modal';
 
 const Room = ({ history }) => {
     const { meeting_id } = useParams();
-    const pageSize = 5;
-    const [page,] = useState(1);
-    // const [isModalVisible, setIsModalVisible] = useState(false);
-    // const [username, setUsername] = useState();
-    // const [orders, setOrders] = useState();
-    // const [status, setStatus] = useState();
+    const limit = 5;
+    const [offset, setOffset] = useState(0);
+    const [query, setQuery] = useState('');
 
-    // const showModal = (username, orders, status) => {
-    //     setUsername(username);
-    //     setOrders(orders);
-    //     setStatus(status);
-    //     setIsModalVisible(true);
-    // };
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/fetchMeetingByID/M_ID/${meeting_id}`));
 
-    const getOrders = pageNo => {
-        const params = {
-            pageSize,
-            pageNo,
-            M_ID: meeting_id
-        };
+    console.log(meeting);
 
-        return axios.post('/Meetings/listAllTranscription', params);
+    const participants = useQuery('participants', () => axios.get(`/Meetings/listAllParticipantsByM_ID/M_ID/${meeting_id}`));
+
+    const getStatements = (offset, query) => axios.get(`/Meetings/listAllTranscriptionByMeetingID/M_ID/${meeting_id}/limit/${limit}/offset/${offset}/like/${query}`);
+
+    const {
+        isLoading,
+        isError,
+        data: response,
+        // error, 
+        // refetch,
+    } = useQuery(['statements', offset, query], () => getStatements(offset, query), {
+        retry: false,
+        // keepPreviousData: true,
+        // staleTime: 'Infinity'
+    });
+
+    const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
+
+    const handleSearchInput = (e, callback) => {
+        // Do not accept spaces
+        if (e.currentTarget.value.includes(' '))
+            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
+
+        callback(e.target.value);
+        setOffset(0);
     };
-
-    const { isLoading, isError, data: response, error, 
-        // refetch 
-    } = useQuery(['orders', page], () => getOrders(page));
-
-    // const joinMeeting = useMutation(data => axios.post(`/Meetings/joinMeeting`, data), {
-    //     onSettled: data => history.replace('/room/' + JSON.parse(data.config.data).M_ID)
-    // });
-
-    // const deleteOrder = useMutation(data => axios.delete(`/api/orders/${data.orderid}`), {
-    //     onSettled: refetch
-    // });
-
-    // const updateOrderStatus = useMutation(data => axios.post(`/api/orders/status/${data.orderid}`, { status: data.status }));
 
     return (
         <div className="flex flex-col">
             <div className="flex justify-between">
-                <h1 className="text-gray-500 text-xl font-bold uppercase">Room</h1>
-                <button type="button" className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Start</button>
+                <div>
+                    <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isError || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.M_NAME}</h1>
+                    <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
+                        {
+                            (!meeting.isError && !meeting.isError) 
+                            && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
+                        }
+                    </p>
+                </div>
+                <div className="flex items-center">
+                    <button type="button" className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Start</button>
+                </div>
             </div>
 
-            <div className="flex flex-col md:flex-row flex-grow mt-12">
-                <div className="w-full md:w-5/12 lg:4/12 xl:w-3/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow-md rounded-md mr-5 mb-5 flex flex-col">
+            <div className="flex flex-col md:flex-row items-start flex-grow mt-12">
+                {/* Participants */}
+                <div className="w-full md:w-5/12 lg:4/12 xl:w-3/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow rounded-md mr-5 mb-5 flex flex-col">
                     <div className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase p-3 font-semibold text-sm">Participants</div>
                     <div className="p-3">
                         {
-                            isLoading
+                            participants.isLoading
                                 ? <div>Loading...</div>
-                                : isError
-                                    ? <div>Error: {error.message}</div>
-                                    : response.data.payload.length > 0
-                                        ? response.data.payload.map(meeting => {
+                                : participants.isError
+                                    ? <div>No results found.</div>
+                                    : participants.data.data.payload.length > 0
+                                        ? participants.data.data.payload.map(participant => {
                                             const {
-                                                S_ID,
+                                                P_ID,
                                                 UAD_FNAME,
                                                 UAD_LNAME,
-                                            } = meeting;
+                                            } = participant;
 
                                             return (
-                                                <div key={S_ID} className="flex flex-col py-1 text-xs">
+                                                <div key={P_ID} className="flex flex-col py-1 text-xs">
                                                     <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
                                                 </div>
                                             );
@@ -82,147 +88,83 @@ const Room = ({ history }) => {
                         }
                     </div>
                 </div>
-                <div className="w-full md:w-7/12 lg:8/12 xl:w-9/12 max-h-full overflow-x-hidden overflow-y-auto bg-white shadow-md rounded-md">
+
+                {/* Statements */}
+                <div className="w-full md:w-7/12 lg:8/12 xl:w-9/12">
+                    <div className="mb-4 flex justify-end text-sm">
+                        <div className="w-full">
+                            <SearchBox
+                                value={query}
+                                onChange={e => handleSearchInput(e, setQuery)}
+                                placeholder="Search Statements"
+                            />
+                        </div>
+                    </div>
+
                     {
                         isLoading
-                            ? <div>Loading...</div>
+                            ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">Loading...</div>
                             : isError
-                                ? <div>Error: {error.message}</div>
+                                ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                                 : response.data.payload.length > 0
-                                    ? response.data.payload.map(meeting => {
-                                        const {
-                                            S_ID,
-                                            S_CREATED_AT,
-                                            S_TRANSCRIPTION,
-                                            UAD_FNAME,
-                                            UAD_LNAME,
-                                        } = meeting;
+                                    ? (
+                                        <>
+                                            <div>
+                                                {
+                                                    response.data.payload.map(meeting => {
+                                                        const {
+                                                            S_ID,
+                                                            S_CREATED_AT,
+                                                            S_TRANSCRIPTION,
+                                                            UAD_FNAME,
+                                                            UAD_LNAME,
+                                                        } = meeting;
 
-                                        return (
-                                            <>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
-                                                <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0">
-                                                    <div className="flex text-xs">
-                                                        <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                        <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                    </div>
-                                                    <span className="w-full my-3">{S_TRANSCRIPTION}</span>
-                                                </div>
+                                                        return (
+                                                            <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0 bg-white shadow first:rounded-t-md last:rounded-b-md">
+                                                                <div className="flex text-xs">
+                                                                    <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
+                                                                    <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
+                                                                </div>
+                                                                <span className="w-full my-3">{S_TRANSCRIPTION}</span>
+                                                            </div>
+                                                        );
+                                                    })
+                                                }
+                                            </div>
 
-                                            </>
-                                        );
-                                    })
+                                            <div className="w-full flex justify-end overflow-x-auto md:overflow-visible mt-5">
+                                                <ReactPaginate
+                                                    containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
+                                                    pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}
+                                                    pageLinkClassName={'px-3 py-2 mw-14 cursor-pointer hover:bg-gray-200 select-none'}
+                                                    activeClassName={'flex items-stretch'}
+                                                    activeLinkClassName={'px-3 py-2 text-white bg-light-blue-500 mw-14 cursor-pointer hover:bg-light-blue-500'}
+                                                    previousLabel={
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                                                        </svg>
+                                                    }
+                                                    previousClassName={'flex items-stretch text-gray-500'}
+                                                    previousLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-l hover:bg-gray-200 hover:text-gray-700 select-none'}
+                                                    nextLabel={
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                                        </svg>
+                                                    }
+                                                    nextClassName={'flex items-stretch text-gray-500'}
+                                                    nextLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-r hover:bg-gray-200 hover:text-gray-700 select-none'}
+                                                    breakLabel={'...'}
+                                                    breakClassName={'text-gray-500 px-3 py-2 mw-14 cursor-pointer'}
+                                                    marginPagesDisplayed={2}
+                                                    forcePage={offset / limit}
+                                                    pageRangeDisplayed={5}
+                                                    pageCount={response.data.totalPages}
+                                                    onPageChange={handlePageClick}
+                                                />
+                                            </div>
+                                        </>
+                                    )
                                     : <div>No results found.</div>
                     }
                 </div>

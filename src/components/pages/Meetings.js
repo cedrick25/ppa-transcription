@@ -35,6 +35,8 @@ const Meetings = ({ history }) => {
         scheduleStart = '',
         scheduleEnd = '',
     ) => {
+        setMessage('');
+        setErrors('');
         setMeetingId(meetingId);
         setMeetingName(meetingName);
         setScheduleDate(scheduleDate);
@@ -52,7 +54,7 @@ const Meetings = ({ history }) => {
         data: response,
         // error, 
         refetch,
-    } = useQuery(['orders', offset, query], () => getMeetings(offset, query), {
+    } = useQuery(['meetings', offset, query], () => getMeetings(offset, query), {
         retry: false,
         keepPreviousData: true,
         staleTime: 'Infinity'
@@ -114,14 +116,19 @@ const Meetings = ({ history }) => {
         onError: error => {
             const { errors, message } = error.response.data;
 
-            setErrors(errors ? Object.values(errors) : [message]);
+            console.log(message)
+
+            setErrors(errors 
+                ? Object.values(errors) 
+                : [message]
+            );
         },
     });
 
     return (
         <div>
             <div className="flex justify-between">
-                <h1 className="text-gray-500 text-xl font-bold uppercase">Meetings</h1>
+                <h1 className="text-gray-700 text-xl font-bold uppercase">Meetings</h1>
                 <button type="button" className="pl-3 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => showModal()}>+ New Meeting</button>
             </div>
 
@@ -228,45 +235,45 @@ const Meetings = ({ history }) => {
                                             onPageChange={handlePageClick}
                                         />
                                     </div>
-
-                                    {/* Create / Update Meeting Modal */}
-                                    <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title={`${meetingId === '' ? 'Create' : 'Edit'} Meeting`}>
-                                        <div className="flex flex-col w-full pt-3">
-                                            {(errors.length > 0) && <Alert type="error" title="Error" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err}</p>)}</Alert>}
-
-                                            {message && <Alert type="success" title="Success" showIcon={false}>{message}</Alert>}
-
-                                            <form action="" onSubmit={validateForm}>
-                                                <div className="my-3">
-                                                    <label htmlFor="meeting_name" className="font-semibold text-sm">Name</label>
-                                                    <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} autocomplete="off" required />
-                                                </div>
-
-                                                <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
-                                                <div className="flex flex-col md:flex-row">
-                                                    <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                                        <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={dayjs().format('YYYY-MM-DD')} onChange={e => setScheduleDate(e.target.value)} required />
-                                                        <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
-                                                    </div>
-                                                    <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required />
-                                                        <label htmlFor="schedule_start" className="font-semibold text-gray-600 text-xs mt-1 ml-1">Start</label>
-                                                    </div>
-                                                    <div className="w-full md:w-1/3 px-0 md:pl-1 mb-3">
-                                                        <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} min={scheduleStart} onChange={e => setScheduleEnd(e.target.value)} required disabled={!scheduleStart} />
-                                                        <label htmlFor="schedule_end" className="font-semibold text-gray-600 text-xs mt-1 ml-1">End</label>
-                                                    </div>
-                                                </div>
-                                                <div className="mt-5 flex">
-                                                    <button type="submit" className="ml-auto px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm" onClick={resetAlerts}>{meetingId === '' ? 'Create' : 'Update'}</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </Modal>
                                 </>
                             )
                             : <div>No results found.</div>
             }
+
+            {/* Create / Update Meeting Modal */}
+            <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title={`${meetingId === '' ? 'Create' : 'Edit'} Meeting`}>
+                <div className="flex flex-col w-full pt-3">
+                    {(errors.length > 0) && <Alert type="error" title="Error" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err}</p>)}</Alert>}
+
+                    {message && <Alert type="success" title="Success" showIcon={false}>{message}</Alert>}
+
+                    <form action="" onSubmit={validateForm}>
+                        <div className="my-3">
+                            <label htmlFor="meeting_name" className="font-semibold text-sm">Name</label>
+                            <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} autoComplete="off" required />
+                        </div>
+
+                        <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
+                        <div className="flex flex-col md:flex-row">
+                            <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
+                                <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={dayjs().format('YYYY-MM-DD')} onChange={e => setScheduleDate(e.target.value)} required />
+                                <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
+                            </div>
+                            <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
+                                <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required />
+                                <label htmlFor="schedule_start" className="font-semibold text-gray-600 text-xs mt-1 ml-1">Start</label>
+                            </div>
+                            <div className="w-full md:w-1/3 px-0 md:pl-1 mb-3">
+                                <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} min={scheduleStart} onChange={e => setScheduleEnd(e.target.value)} required disabled={!scheduleStart} />
+                                <label htmlFor="schedule_end" className="font-semibold text-gray-600 text-xs mt-1 ml-1">End</label>
+                            </div>
+                        </div>
+                        <div className="mt-5 flex">
+                            <button type="submit" className="ml-auto px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm" onClick={resetAlerts}>{meetingId === '' ? 'Create' : 'Update'}</button>
+                        </div>
+                    </form>
+                </div>
+            </Modal>
         </div >
     );
 };

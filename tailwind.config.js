@@ -75,7 +75,8 @@ module.exports = {
         extend: {
             textColor: ['focus-within', 'group-focus'],
             borderColor: ['focus-within', 'group-focus'],
-            borderWidth: ['last'],
+            borderWidth: ['first', 'last'],
+            borderRadius: ['first', 'last'],
         },
     },
     plugins: [],

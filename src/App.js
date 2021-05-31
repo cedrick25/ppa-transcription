@@ -86,7 +86,7 @@ function App() {
                                                 </Header>
 
                                                 {/* Body */}
-                                                <main className="h-full px-5 py-10 md:px-10 lg:p-20">
+                                                <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:p-20">
                                                     <Switch>
                                                         <PrivateRoute exact path="/meetings" component={Meetings} />
                                                         <PrivateRoute exact path="/room/:meeting_id" component={Room} />
