@@ -1,4 +1,5 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import classnames from 'classnames';
 import { AuthContext } from '../../contexts/AuthContext';
 import { logOutUser } from '../../actions/AuthActions';
@@ -7,12 +8,18 @@ import Dropdown from '../partials/Dropdown';
 const Header = ({ title, children }) => {
     const [auth, dispatch] = useContext(AuthContext);
     const [isOpen, setIsOpen] = useState(false);
+    const location = useLocation();
     // const [scrollOnTop, setScrollOnTop] = useState(true);
 
     // window.addEventListener('scroll', () => {
     //     // setScrollOnTop(window.scrollY < 72);
     //     setScrollOnTop(window.scrollY < 28);
     // });
+
+    useEffect(() => {
+        console.log(location)
+        setIsOpen(false);
+    }, [location]);
 
     return (
         <>

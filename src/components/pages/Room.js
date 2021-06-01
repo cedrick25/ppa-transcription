@@ -1,24 +1,60 @@
+import { useState, useEffect } from 'react';
 import { useParams } from "react-router-dom";
-import { useState } from 'react';
-import { useQuery } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
-import SearchBox from '../partials/SearchBox';
+import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import classnames from 'classnames';
+
+import SearchBox from '../partials/SearchBox';
 
 const Room = ({ history }) => {
-    const { meeting_id } = useParams();
+    const { meeting_id: M_ID } = useParams();
     const limit = 5;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
+    const [listening, setListening] = useState(false);
+    const [lastTranscript, setLastTranscript] = useState('');
+    const {
+        // transcript,
+        // interimTranscript,
+        finalTranscript,
+        // resetTranscript
+    } = useSpeechRecognition();
 
-    const meeting = useQuery('meeting', () => axios.get(`/Meetings/fetchMeetingByID/M_ID/${meeting_id}`));
+    const toggleListening = () => {
+        if (!listening) {
+            SpeechRecognition.startListening({ continuous: true });
+        } else {
+            SpeechRecognition.stopListening();
+        }
 
-    console.log(meeting);
+        setListening(!listening);
+    }
 
-    const participants = useQuery('participants', () => axios.get(`/Meetings/listAllParticipantsByM_ID/M_ID/${meeting_id}`));
+    const recordStatement = useMutation(data => axios.post(`/Meetings/insertTranscription`, data));
 
-    const getStatements = (offset, query) => axios.get(`/Meetings/listAllTranscriptionByMeetingID/M_ID/${meeting_id}/limit/${limit}/offset/${offset}/like/${query}`);
+    useEffect(() => {
+        let statement = finalTranscript.substr(lastTranscript.length, finalTranscript.length).trim();
+        console.log(finalTranscript);
+        console.log(statement);
+
+        setLastTranscript(finalTranscript);
+
+        if (statement.length > 0) recordStatement.mutate({ M_ID, S_TRANSCRIPTION: statement });
+
+        return () => {
+            console.log('stop listening')
+            SpeechRecognition.stopListening();
+        };
+    }, [finalTranscript]);
+
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/fetchMeetingByID/M_ID/${M_ID}`));
+
+    const participants = useQuery('participants', () => axios.get(`/Meetings/listAllParticipantsByM_ID/M_ID/${M_ID}`));
+
+    const getStatements = (offset, query) => axios.get(`/Meetings/listAllTranscriptionByMeetingID/M_ID/${M_ID}/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
@@ -50,13 +86,29 @@ const Room = ({ history }) => {
                     <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isError || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.M_NAME}</h1>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
                         {
-                            (!meeting.isError && !meeting.isError) 
+                            (!meeting.isError && !meeting.isError)
                             && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
                         }
                     </p>
                 </div>
                 <div className="flex items-center">
-                    <button type="button" className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Start</button>
+                    <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
+                        'bg-red-500 hover:bg-red-600': listening,
+                        'bg-light-blue-500 hover:bg-light-blue-600': !listening 
+                    })} onClick={toggleListening}>
+                        <div className="mr-2">
+                            {
+                                !listening
+                                    ? <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
+                                    </svg>
+                                    : <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd" />
+                                    </svg>
+                            }
+                        </div>
+                        {!listening ? 'Start' : 'Stop'} Recording
+                    </button>
                 </div>
             </div>
 
@@ -91,6 +143,9 @@ const Room = ({ history }) => {
 
                 {/* Statements */}
                 <div className="w-full md:w-7/12 lg:8/12 xl:w-9/12">
+                    {/* <p>{transcript}</p>
+                    <p className="mt-5">{interimTranscript}</p> */}
+
                     <div className="mb-4 flex justify-end text-sm">
                         <div className="w-full">
                             <SearchBox

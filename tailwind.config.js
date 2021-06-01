@@ -77,6 +77,8 @@ module.exports = {
             borderColor: ['focus-within', 'group-focus'],
             borderWidth: ['first', 'last'],
             borderRadius: ['first', 'last'],
+            backgroundColor: ['disabled'],
+            opacity: ['disabled'],
         },
     },
     plugins: [],

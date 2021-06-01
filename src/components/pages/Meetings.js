@@ -10,7 +10,7 @@ import Modal from '../partials/Modal';
 import TableLoader from '../partials/placeholders/TableLoader';
 
 const Meetings = ({ history }) => {
-    const limit = 5;
+    const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
 
@@ -72,7 +72,7 @@ const Meetings = ({ history }) => {
     };
 
     const joinMeeting = useMutation(data => axios.get(`/Meetings/joinMeeting/M_ID/${data.M_ID}`), {
-        onMutate: data => history.replace(`/room/${data.M_ID}`)
+        onMutate: data => history.replace(`/meetings/${data.M_ID}`)
     });
 
     const validateForm = e => {
@@ -129,7 +129,12 @@ const Meetings = ({ history }) => {
         <div>
             <div className="flex justify-between">
                 <h1 className="text-gray-700 text-xl font-bold uppercase">Meetings</h1>
-                <button type="button" className="pl-3 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => showModal()}>+ New Meeting</button>
+                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center" onClick={() => showModal()}>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    New Meeting
+                </button>
             </div>
 
             <div className="mt-8 mb-4 flex justify-end text-sm">
@@ -137,7 +142,7 @@ const Meetings = ({ history }) => {
                     <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
-                        placeholder="Search Meetings by Name"
+                        placeholder="Search Meetings"
                     />
                 </div>
             </div>
@@ -150,7 +155,7 @@ const Meetings = ({ history }) => {
                         : response.data.payload.length > 0
                             ? (
                                 <>
-                                    <div className="w-full overflow-y-hidden overflow-x-auto mb-5">
+                                    <div className="w-full overflow-y-hidden overflow-x-auto mb-5 pb-5">
                                         <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm mb-2">
                                             <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase">
                                                 <tr>

@@ -26,6 +26,9 @@ const NotFound = lazy(() => import('./components/pages/NotFound'));
 const Login = lazy(() => import('./components/pages/Login'));
 const Meetings = lazy(() => import('./components/pages/Meetings'));
 const Room = lazy(() => import('./components/pages/Room'));
+const Users = lazy(() => import('./components/pages/Users'));
+const UserForm = lazy(() => import('./components/pages/UserForm'));
+const Logs = lazy(() => import('./components/pages/Logs'));
 
 function App() {
     // * Dark Mode
@@ -53,7 +56,11 @@ function App() {
     const title = <span className="text-lg font-semibold tracking-wider text-black uppercase">Transcription</span>;
     const privateRoutes = [
         '/meetings',
-        '/room/:meeting_id',
+        '/meetings/:meeting_id',
+        '/users',
+        '/users/create',
+        '/users/update/:user_id',
+        '/logs',
     ];
 
     return (
@@ -86,10 +93,14 @@ function App() {
                                                 </Header>
 
                                                 {/* Body */}
-                                                <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:p-20">
+                                                <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
                                                     <Switch>
                                                         <PrivateRoute exact path="/meetings" component={Meetings} />
-                                                        <PrivateRoute exact path="/room/:meeting_id" component={Room} />
+                                                        <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
+                                                        <PrivateRoute exact path="/users" component={Users} />
+                                                        <PrivateRoute exact path="/users/create" component={UserForm} />
+                                                        <PrivateRoute exact path="/users/update/:user_id" component={UserForm} />
+                                                        <PrivateRoute exact path="/logs" component={Logs} />
                                                     </Switch>
                                                 </main>
                                             </div>
