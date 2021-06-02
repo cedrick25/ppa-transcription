@@ -270,7 +270,7 @@ const UserForm = () => {
 
                     <div className="flex space-x-5 justify-end">
                         <div className="w-full md:w-4/12 lg:w-3/12">
-                            <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => setMessage('')}>
+                            <button type="submit" className="w-full py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>
                                 {operation}
                             </button>
                         </div>

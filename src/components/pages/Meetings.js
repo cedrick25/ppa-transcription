@@ -66,9 +66,9 @@ const Meetings = ({ history }) => {
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
-        // Do not accept spaces
-        if (e.currentTarget.value.includes(' '))
-            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
+        // // Do not accept spaces
+        // if (e.currentTarget.value.includes(' '))
+        //     e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
 
         callback(e.target.value);
         setOffset(0);

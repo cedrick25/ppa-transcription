@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { useParams } from "react-router-dom";
+import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
@@ -8,9 +9,13 @@ import dayjs from 'dayjs';
 import classnames from 'classnames';
 
 import SearchBox from '../partials/SearchBox';
+import Statement from '../partials/Statement';
 
 const Room = () => {
     const { meeting_id: M_ID } = useParams();
+    const [auth,] = useContext(AuthContext);
+    const isAdmin = auth.user.user_type === '1';
+
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
@@ -71,9 +76,9 @@ const Room = () => {
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
-        // Do not accept spaces
-        if (e.currentTarget.value.includes(' '))
-            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
+        // // Do not accept spaces
+        // if (e.currentTarget.value.includes(' '))
+        //     e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
 
         callback(e.target.value);
         setOffset(0);
@@ -91,19 +96,29 @@ const Room = () => {
                         }
                     </p>
                 </div>
-                <div className="flex items-center">
+                <div className="flex items-center space-x-3">
+                    {
+                        isAdmin 
+                        && <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Transcript
+                        </button>
+                    }
+
                     <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
                         'bg-red-500 hover:bg-red-600': listening,
-                        'bg-light-blue-500 hover:bg-light-blue-600': !listening 
+                        'bg-emerald-500 hover:bg-emerald-600': !listening
                     })} onClick={toggleListening}>
                         <div className="mr-2">
                             {
                                 !listening
                                     ? <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
+                                        <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
                                     </svg>
                                     : <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd" />
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clipRule="evenodd" />
                                     </svg>
                             }
                         </div>
@@ -114,8 +129,8 @@ const Room = () => {
 
             <div className="flex flex-col md:flex-row items-start flex-grow mt-12">
                 {/* Participants */}
-                <div className="w-full md:w-5/12 lg:4/12 xl:w-3/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow rounded-md mr-5 mb-5 flex flex-col">
-                    <div className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase p-3 font-semibold text-sm">Participants</div>
+                <div className="w-full md:w-4/12 xl:w-3/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow rounded-md mr-5 mb-5 flex flex-col">
+                    <div className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 p-3 font-semibold text-sm">Participants</div>
                     <div className="p-3">
                         {
                             participants.isLoading
@@ -131,8 +146,8 @@ const Room = () => {
                                             } = participant;
 
                                             return (
-                                                <div key={P_ID} className="flex flex-col py-1 text-xs">
-                                                    <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
+                                                <div key={P_ID} className="flex flex-col py-1 text-sm">
+                                                    <span className="font-semibold capitalize text-cool-gray-700">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
                                                 </div>
                                             );
                                         })
@@ -142,7 +157,7 @@ const Room = () => {
                 </div>
 
                 {/* Statements */}
-                <div className="w-full md:w-7/12 lg:8/12 xl:w-9/12">
+                <div className="w-full md:w-8/12 xl:w-9/12">
                     {/* <p>{transcript}</p>
                     <p className="mt-5">{interimTranscript}</p> */}
 
@@ -176,13 +191,14 @@ const Room = () => {
                                                         } = meeting;
 
                                                         return (
-                                                            <div key={S_ID} className="flex flex-col space-y-5 border-b border-cool-gray-100 p-3 text-sm last:border-b-0 bg-white shadow first:rounded-t-md last:rounded-b-md">
-                                                                <span className="w-full">{S_TRANSCRIPTION}</span>
-                                                                <div className="flex text-xs justify-end">
-                                                                    <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
-                                                                    <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
-                                                                </div>
-                                                            </div>
+                                                            <Statement 
+                                                                key={S_ID} 
+                                                                id={S_ID} 
+                                                                isAdmin={isAdmin}
+                                                                statement={S_TRANSCRIPTION}
+                                                                person={`${UAD_FNAME} ${UAD_LNAME}`}
+                                                                timeStamp={dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}
+                                                            />
                                                         );
                                                     })
                                                 }

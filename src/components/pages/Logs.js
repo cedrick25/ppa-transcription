@@ -28,9 +28,9 @@ const Logs = () => {
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
-        // Do not accept spaces
-        if (e.currentTarget.value.includes(' '))
-            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
+        // // Do not accept spaces
+        // if (e.currentTarget.value.includes(' '))
+        //     e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
 
         callback(e.target.value);
         setOffset(0);
@@ -58,7 +58,7 @@ const Logs = () => {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', 'Actions']} rowCount={limit} />
+                    ? <TableLoader headers={['Date', 'Name', 'Activity']} rowCount={limit} />
                     : isError
                         ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         : response.data.payload.length > 0
