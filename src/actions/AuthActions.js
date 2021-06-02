@@ -11,7 +11,12 @@ export const setLoading = (dispatch, status) => dispatch({
 export const validateToken = (dispatch, token) => {
     // Decode token and expiration date
     // const { email, exp } = jwt_decode(token);
-    const { UA_USREMAILADDRESS: email, API_TIME_EXPIRE: exp } = jwt_decode(token);
+    const { 
+        UA_ID: id, 
+        UA_USREMAILADDRESS: email, 
+        UA_USER_TYPE_ID: user_type, 
+        API_TIME_EXPIRE: exp 
+    } = jwt_decode(token);
 
     // Get current time in milliseconds
     const currentTime = Date.now();
@@ -25,7 +30,11 @@ export const validateToken = (dispatch, token) => {
     if (exp < currentTime) {
         logOutUser(dispatch);
     } else {
-        setCurrentUser(dispatch, email);
+        setCurrentUser(dispatch, {
+            id,
+            email,
+            user_type
+        });
         setAuthToken(token);
         localStorage.setItem('authData', email);
         // console.log('token valid')

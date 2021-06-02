@@ -2,6 +2,7 @@ import { useState, useContext } from 'react';
 import { Redirect } from 'react-router-dom';
 import { useMutation } from 'react-query';
 import axios from 'axios';
+import jwt_decode from 'jwt-decode';
 
 import { AuthContext } from '../../contexts/AuthContext';
 import { setCurrentUser } from '../../actions/AuthActions';
@@ -36,12 +37,17 @@ const Login = ({ history }) => {
         callback(e.target.value);
     };
 
-    const signIn = useMutation(userCredentials => axios.post('/User_accounts/logInCredentials', userCredentials), {
+    const signIn = useMutation(userCredentials => axios.post('/User_accounts/login', userCredentials), {
         onSuccess: (response) => {
-            const { token, UA_USREMAILADDRESS: email } = response.data.payload;
+            const { token, email } = response.data.payload;
+            const { UA_ID: id, UA_USER_TYPE_ID: user_type } = jwt_decode(token);
 
             setAuthToken(token);
-            setCurrentUser(authDispatch, email);
+            setCurrentUser(authDispatch, {
+                id,
+                email,
+                user_type,
+            });
 
             history.replace('/meetings');
         },

@@ -9,9 +9,9 @@ import classnames from 'classnames';
 
 import SearchBox from '../partials/SearchBox';
 
-const Room = ({ history }) => {
+const Room = () => {
     const { meeting_id: M_ID } = useParams();
-    const limit = 5;
+    const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
     const [listening, setListening] = useState(false);
@@ -33,7 +33,7 @@ const Room = ({ history }) => {
         setListening(!listening);
     }
 
-    const recordStatement = useMutation(data => axios.post(`/Meetings/insertTranscription`, data));
+    const recordStatement = useMutation(data => axios.post(`/Meetings/record`, data));
 
     useEffect(() => {
         let statement = finalTranscript.substr(lastTranscript.length, finalTranscript.length).trim();
@@ -50,11 +50,11 @@ const Room = ({ history }) => {
         };
     }, [finalTranscript]);
 
-    const meeting = useQuery('meeting', () => axios.get(`/Meetings/fetchMeetingByID/M_ID/${M_ID}`));
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/M_ID/${M_ID}`));
 
-    const participants = useQuery('participants', () => axios.get(`/Meetings/listAllParticipantsByM_ID/M_ID/${M_ID}`));
+    const participants = useQuery('participants', () => axios.get(`/Meetings/participants/M_ID/${M_ID}`));
 
-    const getStatements = (offset, query) => axios.get(`/Meetings/listAllTranscriptionByMeetingID/M_ID/${M_ID}/limit/${limit}/offset/${offset}/like/${query}`);
+    const getStatements = (offset, query) => axios.get(`/Meetings/statements/M_ID/${M_ID}/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
@@ -99,10 +99,10 @@ const Room = ({ history }) => {
                         <div className="mr-2">
                             {
                                 !listening
-                                    ? <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    ? <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
                                     </svg>
-                                    : <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    : <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd" />
                                     </svg>
                             }
@@ -176,12 +176,12 @@ const Room = ({ history }) => {
                                                         } = meeting;
 
                                                         return (
-                                                            <div key={S_ID} className="flex flex-col border-b border-cool-gray-100 p-3 text-sm last:border-b-0 bg-white shadow first:rounded-t-md last:rounded-b-md">
-                                                                <div className="flex text-xs">
+                                                            <div key={S_ID} className="flex flex-col space-y-5 border-b border-cool-gray-100 p-3 text-sm last:border-b-0 bg-white shadow first:rounded-t-md last:rounded-b-md">
+                                                                <span className="w-full">{S_TRANSCRIPTION}</span>
+                                                                <div className="flex text-xs justify-end">
                                                                     <span className="font-semibold uppercase">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
                                                                     <span className="ml-3 text-gray-400">{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</span>
                                                                 </div>
-                                                                <span className="w-full my-3">{S_TRANSCRIPTION}</span>
                                                             </div>
                                                         );
                                                     })

@@ -95,12 +95,12 @@ function App() {
                                                 {/* Body */}
                                                 <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
                                                     <Switch>
-                                                        <PrivateRoute exact path="/meetings" component={Meetings} />
+                                                        <PrivateRoute exact path="/meetings" component={Meetings}/>
                                                         <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
-                                                        <PrivateRoute exact path="/users" component={Users} />
-                                                        <PrivateRoute exact path="/users/create" component={UserForm} />
-                                                        <PrivateRoute exact path="/users/update/:user_id" component={UserForm} />
-                                                        <PrivateRoute exact path="/logs" component={Logs} />
+                                                        <PrivateRoute exact path="/users" component={Users} roles={[1]}/>
+                                                        <PrivateRoute exact path="/users/create" component={UserForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/users/update/:user_id" component={UserForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/logs" component={Logs} roles={[1]}/>
                                                     </Switch>
                                                 </main>
                                             </div>

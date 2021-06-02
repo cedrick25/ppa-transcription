@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useInput } from '../../hooks/input-hook';
 import { useQuery, useMutation } from 'react-query';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import classnames from 'classnames';
 import Alert from '../partials/Alert';
@@ -16,12 +15,33 @@ const UserForm = () => {
 
     // const userTypes = useQuery('user_types', () => axios.get('/User_types/fetchAllUsertypes/'));
 
-    const { value: firstName, bind: bindFirstName, reset: resetFirstName } = useInput('');
-    const { value: middleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
-    const { value: lastName, bind: bindLastName, reset: resetFLastame } = useInput('');
-    const { value: userType, bind: bindUserType, reset: resetUserType } = useInput('2');
-    const { value: emailAddress, bind: bindEmailAddress, reset: resetEmailAddress } = useInput('');
-    const { value: contactNumber, bind: bindContactNumber, reset: resetFiContactNumber } = useInput('');
+    useQuery('user', () => axios.get(`/User_Accounts/get/UA_ID/${user_id}`), {
+        enabled: typeof user_id !== 'undefined',
+        onSuccess: response => {
+            const {
+                UA_USREMAILADDRESS: emailAddress,
+                UA_USER_TYPE_ID: userType,
+                UAD_FNAME: firstName,
+                UAD_MNAME: middleName,
+                UAD_LNAME: lastName,
+                UAD_CONTACT: contactNumber,
+            } = response.data.payload;
+
+            setEmailAddress(emailAddress);
+            setUserType(userType);
+            setFirstName(firstName);
+            setMiddleName(middleName);
+            setLastName(lastName);
+            setContactNumber(contactNumber);
+        },
+    });
+
+    const { value: firstName, bind: bindFirstName, setValue: setFirstName, reset: resetFirstName } = useInput('');
+    const { value: middleName, bind: bindMiddleName, setValue: setMiddleName, reset: resetMiddleName } = useInput('');
+    const { value: lastName, bind: bindLastName, setValue: setLastName, reset: resetLastName } = useInput('');
+    const { value: userType, bind: bindUserType, setValue: setUserType } = useInput('2');
+    const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
+    const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
     const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
 
@@ -51,16 +71,16 @@ const UserForm = () => {
         );
     };
 
-    const insertuser = useMutation(userCredentials => axios.post('/User_accounts/insertUserAccount', userCredentials), {
+    const insertuser = useMutation(userData => axios.post('/User_accounts/insert', userData), {
         onSuccess: () => {
             setStatus('Success');
             setMessage('User Created!');
             resetFirstName();
             resetMiddleName();
-            resetFLastame();
-            resetUserType();
+            resetLastName();
+            setUserType('2');
             resetEmailAddress();
-            resetFiContactNumber();
+            resetContactNumber();
             resetPassword();
             resetPasswordConfirmation();
         },
@@ -68,34 +88,24 @@ const UserForm = () => {
             const { errors, message } = error.response.data;
 
             setStatus('Error');
-            setMessage(errors 
-                ? Object.values(errors) 
+            setMessage(errors
+                ? Object.values(errors)
                 : [message]
             );
         },
     });
-    const updateUser = useMutation(userCredentials => axios.post('/User_accounts/updateUserAccountByUserID', userCredentials), {
-        onSuccess: response => {
-            const operation = response.data.message === 'SUCCESS INSERTING DATA!' ? 'Added' : 'Updated';
-            setMessage(`Meeting ${operation}!`);
-
-            // if (operation === 'Added') {
-            //     setMeetingId('');
-            //     setMeetingName('');
-            //     setScheduleDate('');
-            //     setScheduleStart('');
-            //     setScheduleEnd('');
-            // }
-
-            // refetch();
+    
+    const updateUser = useMutation(userData => axios.post('/User_accounts/update', userData), {
+        onSuccess: () => {
+            setStatus('Success');
+            setMessage('User Updated!');
         },
         onError: error => {
             const { errors, message } = error.response.data;
 
-            console.log(message)
-
-            setMessage(errors 
-                ? Object.values(errors) 
+            setStatus('Error');
+            setMessage(errors
+                ? Object.values(errors)
                 : [message]
             );
         },
@@ -110,8 +120,8 @@ const UserForm = () => {
         if (!userType) validationErrors.userType = 'User Type is required';
         if (!emailAddress) validationErrors.emailAddress = 'Email Address is required';
         // if (!contactNumber) validationErrors.contactNumber = 'Contact Number is required';
-        if (!password) validationErrors.password = 'Password is required';
-        if (!passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required';
+        if (!user_id && !password) validationErrors.password = 'Password is required';
+        if (!user_id && !passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required';
 
         setErrors(validationErrors);
 
@@ -142,7 +152,7 @@ const UserForm = () => {
                                 autoCapitalize="off"
                                 required
                             />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.firstName }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.firstName}</p>
                         </div>
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
                             <label htmlFor="middle_name" className="font-semibold text-gray-500">Middle Name</label>
@@ -156,7 +166,7 @@ const UserForm = () => {
                                 autoComplete="off"
                                 autoCapitalize="off"
                             />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.middleName }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.middleName}</p>
                         </div>
                     </div>
                     <div className="flex space-x-5">
@@ -173,7 +183,7 @@ const UserForm = () => {
                                 autoCapitalize="off"
                                 required
                             />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.lastName }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.lastName}</p>
                         </div>
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
                             <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
@@ -186,7 +196,7 @@ const UserForm = () => {
                                 <option value="2">User</option>
                                 <option value="1">Admin</option>
                             </select>
-                            <p className="text-red-500 text-xs font-semibold">{ errors.userType }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.userType}</p>
                         </div>
                     </div>
                     <div className="flex space-x-5">
@@ -203,7 +213,7 @@ const UserForm = () => {
                                 autoCapitalize="off"
                                 required
                             />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.emailAddress }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.emailAddress}</p>
                         </div>
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
                             <label htmlFor="contact_number" className="font-semibold text-gray-500">Contact Number</label>
@@ -218,41 +228,46 @@ const UserForm = () => {
                                 autoComplete="off"
                                 autoCapitalize="off"
                             />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.contactNumber }</p>
+                            <p className="text-red-500 text-xs font-semibold">{errors.contactNumber}</p>
                         </div>
                     </div>
-                    <div className="flex space-x-5">
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
-                            <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
-                            <input type="password"
-                                name="password"
-                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                    'border-red-400 outline-none shadow-none': errors.password
-                                })}
-                                {...bindPassword}
-                                placeholder="***************"
-                                autoComplete="off"
-                                autoCapitalize="off"
-                                required
-                            />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.password }</p>
-                        </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
-                            <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Re-type Password</label>
-                            <input type="password"
-                                name="password_confirmation"
-                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                    'border-red-400 outline-none shadow-none': errors.passwordConfirmation
-                                })}
-                                {...bindPasswordConfirmation}
-                                placeholder="***************"
-                                autoComplete="off"
-                                autoCapitalize="off"
-                                required
-                            />
-                            <p className="text-red-500 text-xs font-semibold">{ errors.passwordConfirmation }</p>
-                        </div>
-                    </div>
+                    {
+                        !user_id
+                            ? <div className="flex space-x-5">
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                                    <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
+                                    <input type="password"
+                                        name="password"
+                                        className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                            'border-red-400 outline-none shadow-none': errors.password
+                                        })}
+                                        {...bindPassword}
+                                        placeholder="***************"
+                                        autoComplete="off"
+                                        autoCapitalize="off"
+                                        required
+                                    />
+                                    <p className="text-red-500 text-xs font-semibold">{errors.password}</p>
+                                </div>
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                                    <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Re-type Password</label>
+                                    <input type="password"
+                                        name="password_confirmation"
+                                        className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                            'border-red-400 outline-none shadow-none': errors.passwordConfirmation
+                                        })}
+                                        {...bindPasswordConfirmation}
+                                        placeholder="***************"
+                                        autoComplete="off"
+                                        autoCapitalize="off"
+                                        required
+                                    />
+                                    <p className="text-red-500 text-xs font-semibold">{errors.passwordConfirmation}</p>
+                                </div>
+                            </div>
+                            : ''
+                    }
+
                     <div className="flex space-x-5 justify-end">
                         <div className="w-full md:w-4/12 lg:w-3/12">
                             <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => setMessage('')}>

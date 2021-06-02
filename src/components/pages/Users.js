@@ -37,24 +37,22 @@ const Users = () => {
 
     return (
         <div>
-            <div className="flex justify-between">
-                <h1 className="text-gray-700 text-xl font-bold uppercase">Users</h1>
-                <Link to="/users/create" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    New User
-                </Link>
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end text-sm">
-                <div className="w-full md:w-4/12 xl:w-3/12">
-                    <SearchBox
+            <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">Users</h1>
+            <div className="flex justify-between py-5">
+                <div className="w-full md:w-4/12 xl:w-3/12 text-sm">
+                <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
                         placeholder="Search Users"
                     />
                 </div>
+
+                <Link to="/users/create" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    New User
+                </Link>
             </div>
 
             {
@@ -90,7 +88,7 @@ const Users = () => {
 
                                                         return (
                                                             <tr key={UA_ID} className="">
-                                                                <td className="px-6 py-3">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
+                                                                <td className="px-6 py-3 capitalize">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
                                                                 <td className="px-6 py-3">{UA_USREMAILADDRESS}</td>
                                                                 <td className="px-6 py-3">{USER_TYPE_DESCRIPTION}</td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(UAD_DATECREATED).format('MMM DD, YYYY h:mm A')}`}</td>

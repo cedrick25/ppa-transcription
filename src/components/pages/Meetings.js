@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useQuery, useMutation } from 'react-query';
+import { AuthContext } from '../../contexts/AuthContext';
 import ReactPaginate from 'react-paginate';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -13,6 +14,8 @@ const Meetings = ({ history }) => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
+
+    const [auth,] = useContext(AuthContext);
 
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [meetingId, setMeetingId] = useState('');
@@ -46,7 +49,7 @@ const Meetings = ({ history }) => {
         setIsModalVisible(true);
     };
 
-    const getMeetings = (offset, query) => axios.get(`/Meetings/fetchAllMeetings/limit/${limit}/offset/${offset}/like/${query}`);
+    const getMeetings = (offset, query) => axios.get(`/Meetings/get/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
@@ -71,7 +74,7 @@ const Meetings = ({ history }) => {
         setOffset(0);
     };
 
-    const joinMeeting = useMutation(data => axios.get(`/Meetings/joinMeeting/M_ID/${data.M_ID}`), {
+    const joinMeeting = useMutation(data => axios.get(`/Meetings/join/M_ID/${data.M_ID}`), {
         onMutate: data => history.replace(`/meetings/${data.M_ID}`)
     });
 
@@ -98,7 +101,7 @@ const Meetings = ({ history }) => {
         }
     };
 
-    const upsertMeeting = useMutation(data => axios.post(`/Meetings/${data.M_ID === '' ? 'createMeeting' : 'updateMeeting'}`, data), {
+    const upsertMeeting = useMutation(data => axios.post(`/Meetings/${data.M_ID === '' ? 'create' : 'update'}`, data), {
         onSuccess: response => {
             const operation = response.data.message === 'SUCCESS INSERTING DATA!' ? 'Added' : 'Updated';
             setMessage(`Meeting ${operation}!`);
@@ -118,8 +121,8 @@ const Meetings = ({ history }) => {
 
             console.log(message)
 
-            setErrors(errors 
-                ? Object.values(errors) 
+            setErrors(errors
+                ? Object.values(errors)
                 : [message]
             );
         },
@@ -127,24 +130,22 @@ const Meetings = ({ history }) => {
 
     return (
         <div>
-            <div className="flex justify-between">
-                <h1 className="text-gray-700 text-xl font-bold uppercase">Meetings</h1>
-                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center" onClick={() => showModal()}>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    New Meeting
-                </button>
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end text-sm">
-                <div className="w-full md:w-4/12 xl:w-3/12">
+            <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">Meetings</h1>
+            <div className="flex justify-between py-5">
+                <div className="w-full md:w-4/12 xl:w-3/12 text-sm">
                     <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
                         placeholder="Search Meetings"
                     />
                 </div>
+
+                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center" onClick={() => showModal()}>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    New Meeting
+                </button>
             </div>
 
             {
@@ -175,6 +176,7 @@ const Meetings = ({ history }) => {
                                                             M_SCHEDULE_DATE,
                                                             M_SCHEDULE_START,
                                                             M_SCHEDULE_END,
+                                                            UA_ID,
                                                             UAD_FNAME,
                                                             UAD_LNAME,
                                                         } = meeting;
@@ -188,18 +190,23 @@ const Meetings = ({ history }) => {
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex justify-between items-middle">
                                                                         <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting.mutate({ M_ID })}>Join</button>
+                                                                    
+                                                                        {
+                                                                            // Show Dropdown if User is Meeting Host or has Admin Role
+                                                                            (auth.user.id === UA_ID.toString() || auth.user.user_type === '1')
+                                                                            && <Dropdown
+                                                                                title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                                                                </svg>}
+                                                                                dropdownClassName="-mt-7 right-7"
+                                                                            >
+                                                                                <div className="py-1">
+                                                                                    <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
+                                                                                    <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
+                                                                                </div>
+                                                                            </Dropdown>
+                                                                        }
 
-                                                                        <Dropdown
-                                                                            title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                                                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                                                            </svg>}
-                                                                            dropdownClassName="-mt-7 right-7"
-                                                                        >
-                                                                            <div className="py-1">
-                                                                                <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
-                                                                                <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
-                                                                            </div>
-                                                                        </Dropdown>
                                                                     </div>
                                                                 </td>
                                                             </tr>

@@ -13,7 +13,7 @@ const Logs = () => {
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
 
-    const getLogs = (offset, query) => axios.get(`/User_logs/fetchAllUserLogs/limit/${limit}/offset/${offset}/like/${query}`);
+    const getLogs = (offset, query) => axios.get(`/User_logs/get/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
@@ -38,24 +38,22 @@ const Logs = () => {
 
     return (
         <div>
-            <div className="flex justify-between">
-                <h1 className="text-gray-700 text-xl font-bold uppercase">Logs</h1>
-                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center disabled:opacity-50" disabled>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Download
-                </button>
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end text-sm">
-                <div className="w-full md:w-4/12 xl:w-3/12">
-                    <SearchBox
+            <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">Logs</h1>
+            <div className="flex justify-between py-5">
+                <div className="w-full md:w-4/12 xl:w-3/12 text-sm">
+                <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
                         placeholder="Search Logs"
                     />
                 </div>
+
+                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center disabled:opacity-50" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </button>
             </div>
 
             {
