@@ -15,6 +15,8 @@ export const validateToken = (dispatch, token) => {
         UA_ID: id, 
         UA_USREMAILADDRESS: email, 
         UA_USER_TYPE_ID: user_type, 
+        UAD_FNAME: first_name, 
+        UAD_LNAME: last_name, 
         API_TIME_EXPIRE: exp 
     } = jwt_decode(token);
 
@@ -33,7 +35,9 @@ export const validateToken = (dispatch, token) => {
         setCurrentUser(dispatch, {
             id,
             email,
-            user_type
+            user_type,
+            first_name,
+            last_name,
         });
         setAuthToken(token);
         localStorage.setItem('authData', email);

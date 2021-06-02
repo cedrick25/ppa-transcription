@@ -42,6 +42,8 @@ const Header = ({ title, children }) => {
                             {title || <span className="text-sm font-bold leading-relaxed inline-block mr-4 py-2 whitespace-no-wrap uppercase text-white">Title</span>}
                         </div>
 
+                        <span className="hidden lg:block text-sm mr-4 mt-1 font-semibold">{auth.user.first_name + ' ' + auth.user.last_name}</span>
+
                         <Dropdown
                             onClick={() => setIsOpen(false)}
                             toggleClassName="rounded-full shadow"

@@ -40,13 +40,20 @@ const Login = ({ history }) => {
     const signIn = useMutation(userCredentials => axios.post('/User_accounts/login', userCredentials), {
         onSuccess: (response) => {
             const { token, email } = response.data.payload;
-            const { UA_ID: id, UA_USER_TYPE_ID: user_type } = jwt_decode(token);
+            const { 
+                UA_ID: id, 
+                UA_USER_TYPE_ID: user_type,
+                UAD_FNAME: first_name, 
+                UAD_LNAME: last_name, 
+            } = jwt_decode(token);
 
             setAuthToken(token);
             setCurrentUser(authDispatch, {
                 id,
                 email,
                 user_type,
+                first_name,
+                last_name,
             });
 
             history.replace('/meetings');
