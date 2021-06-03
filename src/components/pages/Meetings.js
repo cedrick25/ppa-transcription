@@ -22,6 +22,7 @@ const Meetings = ({ history }) => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [meetingId, setMeetingId] = useState('');
     const [meetingName, setMeetingName] = useState('');
+    const [currentScheduleDate, setCurrentScheduleDate] = useState('');
     const [scheduleDate, setScheduleDate] = useState('');
     const [scheduleStart, setScheduleStart] = useState('');
     const [scheduleEnd, setScheduleEnd] = useState('');
@@ -44,6 +45,7 @@ const Meetings = ({ history }) => {
         setErrors('');
         setMeetingId(meetingId);
         setMeetingName(meetingName);
+        setCurrentScheduleDate(scheduleDate);
         setScheduleDate(scheduleDate);
         setScheduleStart(scheduleStart);
         setScheduleEnd(scheduleEnd);
@@ -274,7 +276,7 @@ const Meetings = ({ history }) => {
                         <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
                         <div className="flex flex-col md:flex-row">
                             <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={dayjs().format('YYYY-MM-DD')} onChange={e => setScheduleDate(e.target.value)} required />
+                                <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={meetingId === '' ? dayjs().format('YYYY-MM-DD') : currentScheduleDate} onChange={e => setScheduleDate(e.target.value)} required />
                                 <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
                             </div>
                             <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
