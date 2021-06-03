@@ -269,23 +269,23 @@ const Meetings = ({ history }) => {
 
                     <form action="" onSubmit={validateForm}>
                         <div className="my-3">
-                            <label htmlFor="meeting_name" className="font-semibold text-sm">Name</label>
-                            <input type="text" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} autoComplete="off" required />
+                            <label htmlFor="meeting_name" className="font-semibold text-gray-600 text-sm">Name</label>
+                            <input type="text" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring" name="meeting_name" id="meeting_name" value={meetingName} onChange={e => setMeetingName(e.target.value)} autoComplete="off" required />
                         </div>
 
-                        <label htmlFor="schedule_date" className="font-semibold text-sm mt-2">Schedule</label>
-                        <div className="flex flex-col md:flex-row">
+                        <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-sm mt-2">Schedule</label>
+                        <div className="flex flex-col md:flex-row space-x-2">
                             <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                <input type="date" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_date" id="schedule_date" value={scheduleDate} min={meetingId === '' ? dayjs().format('YYYY-MM-DD') : currentScheduleDate} onChange={e => setScheduleDate(e.target.value)} required />
-                                <label htmlFor="schedule_date" className="font-semibold text-gray-600 text-xs mt-1 ml-1" >Date</label>
+                                <input type="date" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring" name="schedule_date" id="schedule_date" value={scheduleDate} min={meetingId === '' ? dayjs().format('YYYY-MM-DD') : currentScheduleDate} onChange={e => setScheduleDate(e.target.value)} required />
+                                <label htmlFor="schedule_date" className="font-semibold text-gray-500 text-xs mt-1 ml-1" >Date</label>
                             </div>
                             <div className="w-full md:w-1/3 px-0 md:pr-1 mb-3">
-                                <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required />
-                                <label htmlFor="schedule_start" className="font-semibold text-gray-600 text-xs mt-1 ml-1">Start</label>
+                                <input type="time" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring" name="schedule_start" id="schedule_start" value={scheduleStart} onChange={e => setScheduleStart(e.target.value)} required />
+                                <label htmlFor="schedule_start" className="font-semibold text-gray-500 text-xs mt-1 ml-1">Start</label>
                             </div>
                             <div className="w-full md:w-1/3 px-0 md:pl-1 mb-3">
-                                <input type="time" className="w-full mt-2 px-2 py-1 text-sm border-2 rounded" name="schedule_end" id="schedule_end" value={scheduleEnd} min={scheduleStart} onChange={e => setScheduleEnd(e.target.value)} required disabled={!scheduleStart} />
-                                <label htmlFor="schedule_end" className="font-semibold text-gray-600 text-xs mt-1 ml-1">End</label>
+                                <input type="time" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring disabled:bg-gray-200" name="schedule_end" id="schedule_end" value={scheduleEnd} min={scheduleStart} onChange={e => setScheduleEnd(e.target.value)} required disabled={!scheduleStart} />
+                                <label htmlFor="schedule_end" className="font-semibold text-gray-500 text-xs mt-1 ml-1">End</label>
                             </div>
                         </div>
                         <div className="mt-5 flex">

@@ -21,7 +21,7 @@ const TranscriptionDocument = ({
             flexDirection: 'row',
         },
         leftColumn: {
-            // textAlign: 'right',
+            width: '100px',
             flexGrow: 0,
         },
         rightColumn: {
@@ -42,7 +42,6 @@ const TranscriptionDocument = ({
             color: '#111827',
             fontSize: '12px',
             marginLeft: '10px',
-
         },
     });
 
