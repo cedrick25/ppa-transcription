@@ -26,6 +26,7 @@ const NotFound = lazy(() => import('./components/pages/NotFound'));
 const Login = lazy(() => import('./components/pages/Login'));
 const Meetings = lazy(() => import('./components/pages/Meetings'));
 const Room = lazy(() => import('./components/pages/Room'));
+const Transcript = lazy(() => import('./components/pages/Transcript'));
 const Users = lazy(() => import('./components/pages/Users'));
 const UserForm = lazy(() => import('./components/pages/UserForm'));
 const Logs = lazy(() => import('./components/pages/Logs'));
@@ -57,6 +58,7 @@ function App() {
     const privateRoutes = [
         '/meetings',
         '/meetings/:meeting_id',
+        '/meetings/:meeting_id/transcript',
         '/users',
         '/users/create',
         '/users/update/:user_id',
@@ -97,6 +99,7 @@ function App() {
                                                     <Switch>
                                                         <PrivateRoute exact path="/meetings" component={Meetings}/>
                                                         <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
+                                                        <PrivateRoute exact path="/meetings/:meeting_id/transcript" component={Transcript} />
                                                         <PrivateRoute exact path="/users" component={Users} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/create" component={UserForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/update/:user_id" component={UserForm} roles={[1]}/>

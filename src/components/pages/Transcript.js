@@ -1,0 +1,84 @@
+import { useParams } from "react-router-dom";
+import { useQuery } from 'react-query';
+import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import classnames from 'classnames';
+import TranscriptionDocument from '../partials/TranscriptionDocument';
+
+const Transcript = () => {
+    const { meeting_id: M_ID } = useParams();
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/M_ID/${M_ID}`));
+    const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.M_NAME;
+    const pdfTitle = title + ' Transcript';
+
+    const getStatements = () => axios.get(`/Meetings/statements/M_ID/${M_ID}`);
+    const {
+        isLoading,
+        isError,
+        data: response,
+    } = useQuery('transcript', getStatements, {
+        retry: false,
+    });
+
+    return (
+        <div className="min-h-screen flex flex-col space-y-10">
+            <div className="flex-grow-0 flex justify-between items-center">
+                <div>
+                    <h1 className="text-gray-700 text-xl font-bold uppercase">{title}</h1>
+                    <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
+                        {
+                            (!meeting.isLoading && !meeting.isError)
+                            && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
+                        }
+                    </p>
+                </div>
+
+                {
+                    isLoading || isError || response.data.payload.length < 1
+                        ? <button className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center opacity-50">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download
+                        </button>
+                        : <PDFDownloadLink
+                            document={<TranscriptionDocument title={pdfTitle} statements={response.data.payload} />}
+                            fileName={pdfTitle + '.pdf'}
+                        >
+                            {
+                                ({
+                                    // blob, 
+                                    // url, 
+                                    loading,
+                                    error
+                                }) =>
+                                    <button className={classnames({
+                                        'pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center opacity-50': loading || error,
+                                        'pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center': !loading && !error
+                                    })}>
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                        </svg>
+                                        Download
+                                    </button>
+                            }
+                        </PDFDownloadLink>
+                }
+            </div>
+            {
+                isLoading
+                    ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5 flex-grow">Loading...</div>
+                    : isError || response.data.payload.length < 1
+                        ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
+                        : <PDFViewer className="flex-grow">
+                            <TranscriptionDocument title={pdfTitle  } statements={response.data.payload} />
+                        </PDFViewer>
+            }
+
+        </div>
+    );
+
+};
+
+export default Transcript;

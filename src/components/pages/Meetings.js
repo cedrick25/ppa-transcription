@@ -1,5 +1,6 @@
 import { useState, useContext } from 'react';
 import { useQuery, useMutation } from 'react-query';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import ReactPaginate from 'react-paginate';
 import axios from 'axios';
@@ -16,6 +17,7 @@ const Meetings = ({ history }) => {
     const [query, setQuery] = useState('');
 
     const [auth,] = useContext(AuthContext);
+    const isAdmin = auth.user.user_type === '1';
 
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [meetingId, setMeetingId] = useState('');
@@ -193,7 +195,7 @@ const Meetings = ({ history }) => {
                                                                     
                                                                         {
                                                                             // Show Dropdown if User is Meeting Host or has Admin Role
-                                                                            (auth.user.id === UA_ID.toString() || auth.user.user_type === '1')
+                                                                            (auth.user.id === UA_ID.toString() || isAdmin)
                                                                             && <Dropdown
                                                                                 title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                                                                     <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
@@ -202,7 +204,11 @@ const Meetings = ({ history }) => {
                                                                             >
                                                                                 <div className="py-1">
                                                                                     <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" onClick={() => showModal(M_ID, M_NAME, M_SCHEDULE_DATE, M_SCHEDULE_START, M_SCHEDULE_END)}>Edit</button>
-                                                                                    <button className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Minutes</button>
+                                                                                    {
+                                                                                        isAdmin
+                                                                                        && <Link to={`/meetings/${M_ID}/transcript`} className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Transcript</Link>
+                                                                                    }
+                                                                                    
                                                                                 </div>
                                                                             </Dropdown>
                                                                         }

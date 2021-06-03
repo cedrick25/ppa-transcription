@@ -1,5 +1,5 @@
 import { useContext, useState, useEffect } from 'react';
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
@@ -88,23 +88,23 @@ const Room = () => {
         <div className="flex flex-col">
             <div className="flex justify-between">
                 <div>
-                    <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isError || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.M_NAME}</h1>
+                    <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isLoading || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.M_NAME}</h1>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
                         {
-                            (!meeting.isError && !meeting.isError)
+                            (!meeting.isLoading && !meeting.isError)
                             && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
                         }
                     </p>
                 </div>
                 <div className="flex items-center space-x-3">
                     {
-                        isAdmin 
-                        && <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
+                        isAdmin
+                        && <Link to={`/meetings/${M_ID}/transcript`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             Transcript
-                        </button>
+                        </Link>
                     }
 
                     <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
@@ -181,19 +181,19 @@ const Room = () => {
                                         <>
                                             <div>
                                                 {
-                                                    response.data.payload.map(meeting => {
+                                                    response.data.payload.map(statement => {
                                                         const {
                                                             S_ID,
                                                             S_CREATED_AT,
                                                             S_TRANSCRIPTION,
                                                             UAD_FNAME,
                                                             UAD_LNAME,
-                                                        } = meeting;
+                                                        } = statement;
 
                                                         return (
-                                                            <Statement 
-                                                                key={S_ID} 
-                                                                id={S_ID} 
+                                                            <Statement
+                                                                key={S_ID}
+                                                                id={S_ID}
                                                                 isAdmin={isAdmin}
                                                                 statement={S_TRANSCRIPTION}
                                                                 person={`${UAD_FNAME} ${UAD_LNAME}`}

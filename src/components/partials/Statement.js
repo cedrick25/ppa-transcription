@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useMutation } from 'react-query';
 import TextareaAutosize from 'react-autosize-textarea';
 import { useInput } from '../../hooks/input-hook';
@@ -10,10 +10,6 @@ const Statement = ({
     statement,
     person,
     timeStamp,
-    onClose,
-    title,
-    children,
-    className,
     onDelete = null
 }) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -45,7 +41,7 @@ const Statement = ({
                     // contentEditable={isEditing} 
                     spellCheck="false"
                     className={classnames('bg-white w-full px-2 py-1 border-2 mt-2 border-white rounded', {
-                        'border-gray-300': isEditing,
+                        'border-cool-gray-300': isEditing,
                         'border-red-400 focus:outline-none': value.trim() === '',
                     })}
                     disabled={!isEditing}
@@ -59,7 +55,7 @@ const Statement = ({
                             ? <>
                                 {
                                     value.trim() !== ''
-                                    && <button className="p-1 flex uppercase font-semibold bg-white text-gray-700 hover:text-emerald-500 focus:outline-none" onClick={() => updateTranscription.mutate({ S_ID: id, S_TRANSCRIPTION: value.trim() })} >
+                                    && <button className="p-1 flex uppercase font-semibold bg-white text-gray-500 hover:text-emerald-500 focus:outline-none" onClick={() => updateTranscription.mutate({ S_ID: id, S_TRANSCRIPTION: value.trim() })} >
                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -67,7 +63,7 @@ const Statement = ({
                                     </button>
                                 }
 
-                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-700 hover:text-gray-400 focus:outline-none" onClick={cancelEditing}>
+                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-500 hover:text-gray-900 focus:outline-none" onClick={cancelEditing}>
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
                                         <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                     </svg>
@@ -75,13 +71,13 @@ const Statement = ({
                                 </button>
                             </>
                             : <>
-                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-700 hover:text-red-500 focus:outline-none" onClick={onDelete}>
+                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-500 hover:text-red-500 focus:outline-none" onClick={onDelete}>
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
                                         <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                                     </svg>
                                     <span>Delete</span>
                                 </button>
-                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-700 hover:text-blue-500 focus:outline-none" onClick={startEditing}>
+                                <button className="p-1 flex uppercase font-semibold bg-white text-gray-500 hover:text-blue-500 focus:outline-none" onClick={startEditing}>
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                                     </svg>
