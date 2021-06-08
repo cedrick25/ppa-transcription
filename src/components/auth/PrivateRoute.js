@@ -34,7 +34,7 @@ const PrivateRoute = ({ component: Component, roles: allowedRoles, ...rest }) =>
             validateToken(authDispatch, jwtToken);
 
             if (allowedRoles) {
-                const { UA_USER_TYPE_ID: role } = jwt_decode(jwtToken);
+                const { user_type_id: role } = jwt_decode(jwtToken);
                 
                 if (!allowedRoles.includes(parseInt(role))) {
                     setIsAllowed(false);

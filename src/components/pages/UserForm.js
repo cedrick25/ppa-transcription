@@ -13,18 +13,27 @@ const UserForm = () => {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
+    const { value: firstName, bind: bindFirstName, setValue: setFirstName, reset: resetFirstName } = useInput('');
+    const { value: middleName, bind: bindMiddleName, setValue: setMiddleName, reset: resetMiddleName } = useInput('');
+    const { value: lastName, bind: bindLastName, setValue: setLastName, reset: resetLastName } = useInput('');
+    const { value: userType, bind: bindUserType, setValue: setUserType } = useInput('2');
+    const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
+    const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
+    const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
+    const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
+
     // const userTypes = useQuery('user_types', () => axios.get('/User_types/fetchAllUsertypes/'));
 
-    useQuery('user', () => axios.get(`/User_Accounts/get/UA_ID/${user_id}`), {
+    useQuery('user', () => axios.get(`/User_Accounts/get/user_account_id/${user_id}`), {
         enabled: typeof user_id !== 'undefined',
         onSuccess: response => {
             const {
-                UA_USREMAILADDRESS: emailAddress,
-                UA_USER_TYPE_ID: userType,
-                UAD_FNAME: firstName,
-                UAD_MNAME: middleName,
-                UAD_LNAME: lastName,
-                UAD_CONTACT: contactNumber,
+                email_address: emailAddress,
+                user_type_id: userType,
+                first_name: firstName,
+                middle_name: middleName,
+                last_name: lastName,
+                contact_number: contactNumber,
             } = response.data.payload;
 
             setEmailAddress(emailAddress);
@@ -36,36 +45,27 @@ const UserForm = () => {
         },
     });
 
-    const { value: firstName, bind: bindFirstName, setValue: setFirstName, reset: resetFirstName } = useInput('');
-    const { value: middleName, bind: bindMiddleName, setValue: setMiddleName, reset: resetMiddleName } = useInput('');
-    const { value: lastName, bind: bindLastName, setValue: setLastName, reset: resetLastName } = useInput('');
-    const { value: userType, bind: bindUserType, setValue: setUserType } = useInput('2');
-    const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
-    const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
-    const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
-    const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
-
     const onFormSubmit = e => {
         e.preventDefault();
 
         const fields = {
-            UA_USREMAILADDRESS: emailAddress,
-            UA_USER_TYPE_ID: userType,
-            UAD_FNAME: firstName,
-            UAD_MNAME: middleName,
-            UAD_LNAME: lastName,
-            UAD_CONTACT: contactNumber,
+            email_address: emailAddress,
+            user_type_id: userType,
+            first_name: firstName,
+            middle_name: middleName,
+            last_name: lastName,
+            contact_number: contactNumber,
         };
 
         // Send request to API
         validateForm(() => !user_id
             ? insertuser.mutate({
-                UA_USRPASSWORD: password,
-                UA_REPASSWORD: passwordConfirmation,
+                password,
+                password_confirmation: passwordConfirmation,
                 ...fields
             })
             : updateUser.mutate({
-                UA_ID: user_id,
+                user_account_id: user_id,
                 ...fields
             })
         );
@@ -134,12 +134,11 @@ const UserForm = () => {
         <div>
             <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">{operation + ' User'}</h1>
 
-
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
                     {message && <Alert type={status.toLocaleLowerCase()} title={status} showIcon={false}>{message}</Alert>}
-                    <div className="flex space-x-5">
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                    <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="first_name" className="font-semibold text-gray-500">First Name</label>
                             <input type="text"
                                 name="first_name"
@@ -154,7 +153,7 @@ const UserForm = () => {
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.firstName}</p>
                         </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="middle_name" className="font-semibold text-gray-500">Middle Name</label>
                             <input type="text"
                                 name="middle_name"
@@ -169,8 +168,8 @@ const UserForm = () => {
                             <p className="text-red-500 text-xs font-semibold">{errors.middleName}</p>
                         </div>
                     </div>
-                    <div className="flex space-x-5">
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                    <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="last_name" className="font-semibold text-gray-500">Last Name</label>
                             <input type="text"
                                 name="last_name"
@@ -185,7 +184,7 @@ const UserForm = () => {
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.lastName}</p>
                         </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
                             <select name="user_type"
                                 className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
@@ -199,8 +198,8 @@ const UserForm = () => {
                             <p className="text-red-500 text-xs font-semibold">{errors.userType}</p>
                         </div>
                     </div>
-                    <div className="flex space-x-5">
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                    <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="email_address" className="font-semibold text-gray-500">E-mail Address</label>
                             <input type="text"
                                 name="email_address"
@@ -215,7 +214,7 @@ const UserForm = () => {
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.emailAddress}</p>
                         </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="contact_number" className="font-semibold text-gray-500">Contact Number</label>
                             <input type="tel"
                                 name="contact_number"
@@ -233,8 +232,8 @@ const UserForm = () => {
                     </div>
                     {
                         !user_id
-                            ? <div className="flex space-x-5">
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                            ? <div className="md:flex md:space-x-5">
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
                                     <input type="password"
                                         name="password"
@@ -249,7 +248,7 @@ const UserForm = () => {
                                     />
                                     <p className="text-red-500 text-xs font-semibold">{errors.password}</p>
                                 </div>
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-5">
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Re-type Password</label>
                                     <input type="password"
                                         name="password_confirmation"
@@ -268,7 +267,7 @@ const UserForm = () => {
                             : ''
                     }
 
-                    <div className="flex space-x-5 justify-end">
+                    <div className="md:flex md:space-x-5 justify-end">
                         <div className="w-full md:w-4/12 lg:w-3/12">
                             <button type="submit" className="w-full py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>
                                 {operation}

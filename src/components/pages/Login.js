@@ -24,8 +24,8 @@ const Login = ({ history }) => {
 
         // Send request to API
         validateForm(() => signIn.mutate({ 
-            UA_USREMAILADDRESS: email, 
-            UA_USRPASSWORD: password 
+            email_address: email, 
+            password 
         }));
     };
 
@@ -41,10 +41,10 @@ const Login = ({ history }) => {
         onSuccess: (response) => {
             const { token, email } = response.data.payload;
             const { 
-                UA_ID: id, 
-                UA_USER_TYPE_ID: user_type,
-                UAD_FNAME: first_name, 
-                UAD_LNAME: last_name, 
+                user_account_id: id, 
+                user_type_id: user_type,
+                first_name, 
+                last_name, 
             } = jwt_decode(token);
 
             setAuthToken(token);

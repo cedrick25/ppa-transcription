@@ -7,12 +7,12 @@ import classnames from 'classnames';
 import TranscriptionDocument from '../partials/TranscriptionDocument';
 
 const Transcript = () => {
-    const { meeting_id: M_ID } = useParams();
-    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/M_ID/${M_ID}`));
-    const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.M_NAME;
+    const { meeting_id: meeting_id } = useParams();
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
+    const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
     const pdfTitle = title + ' Transcript';
 
-    const getStatements = () => axios.get(`/Meetings/statements/M_ID/${M_ID}`);
+    const getStatements = () => axios.get(`/Meetings/statements/meeting_id/${meeting_id}`);
     const {
         isLoading,
         isError,
@@ -29,7 +29,7 @@ const Transcript = () => {
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
                         {
                             (!meeting.isLoading && !meeting.isError)
-                            && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
+                            && `${dayjs(meeting?.data?.data?.payload.schedule_date).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_start).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_end).format('h:mm A')}`
                         }
                     </p>
                 </div>

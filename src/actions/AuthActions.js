@@ -12,11 +12,11 @@ export const validateToken = (dispatch, token) => {
     // Decode token and expiration date
     // const { email, exp } = jwt_decode(token);
     const { 
-        UA_ID: id, 
-        UA_USREMAILADDRESS: email, 
-        UA_USER_TYPE_ID: user_type, 
-        UAD_FNAME: first_name, 
-        UAD_LNAME: last_name, 
+        user_account_id: id, 
+        email_address: email, 
+        user_type_id: user_type, 
+        first_name, 
+        last_name, 
         API_TIME_EXPIRE: exp 
     } = jwt_decode(token);
 

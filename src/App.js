@@ -18,18 +18,19 @@ import AuthProvider from './contexts/AuthContext';
 import PrivateRoute from './components/auth/PrivateRoute';
 import ScrollToTop from './components/layouts/ScrollToTop';
 
-const Header = lazy(() => import('./components/layouts/Header'));
-const SideBar = lazy(() => import('./components/layouts/SideBar'));
-const Navigation = lazy(() => import('./components/partials/Navigation'));
+const Header      = lazy(() => import('./components/layouts/Header'));
+const SideBar     = lazy(() => import('./components/layouts/SideBar'));
+const Navigation  = lazy(() => import('./components/partials/Navigation'));
 
-const NotFound = lazy(() => import('./components/pages/NotFound'));
-const Login = lazy(() => import('./components/pages/Login'));
-const Meetings = lazy(() => import('./components/pages/Meetings'));
-const Room = lazy(() => import('./components/pages/Room'));
-const Transcript = lazy(() => import('./components/pages/Transcript'));
-const Users = lazy(() => import('./components/pages/Users'));
-const UserForm = lazy(() => import('./components/pages/UserForm'));
-const Logs = lazy(() => import('./components/pages/Logs'));
+const NotFound    = lazy(() => import('./components/pages/NotFound'));
+const Login       = lazy(() => import('./components/pages/Login'));
+const Meetings    = lazy(() => import('./components/pages/Meetings'));
+const MeetingForm = lazy(() => import('./components/pages/MeetingForm'));
+const Room        = lazy(() => import('./components/pages/Room'));
+const Transcript  = lazy(() => import('./components/pages/Transcript'));
+const Users       = lazy(() => import('./components/pages/Users'));
+const UserForm    = lazy(() => import('./components/pages/UserForm'));
+const Logs        = lazy(() => import('./components/pages/Logs'));
 
 function App() {
     // * Dark Mode
@@ -57,6 +58,8 @@ function App() {
     const title = <span className="text-lg font-semibold tracking-wider text-black uppercase">Transcription</span>;
     const privateRoutes = [
         '/meetings',
+        '/meetings/create',
+        '/meetings/update/:meeting_id',
         '/meetings/:meeting_id',
         '/meetings/:meeting_id/transcript',
         '/users',
@@ -98,6 +101,8 @@ function App() {
                                                 <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
                                                     <Switch>
                                                         <PrivateRoute exact path="/meetings" component={Meetings}/>
+                                                        <PrivateRoute exact path="/meetings/create" component={MeetingForm}/>
+                                                        <PrivateRoute exact path="/meetings/update/:meeting_id" component={UserForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
                                                         <PrivateRoute exact path="/meetings/:meeting_id/transcript" component={Transcript} />
                                                         <PrivateRoute exact path="/users" component={Users} roles={[1]}/>

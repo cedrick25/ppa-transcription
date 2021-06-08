@@ -78,23 +78,23 @@ const Users = () => {
                                                 {
                                                     response.data.payload.map(meeting => {
                                                         const {
-                                                            UA_ID,
-                                                            UAD_FNAME,
-                                                            UAD_LNAME,
-                                                            UA_USREMAILADDRESS,
-                                                            USER_TYPE_DESCRIPTION,
-                                                            UAD_DATECREATED,
+                                                            user_account_id,
+                                                            first_name,
+                                                            last_name,
+                                                            email_address,
+                                                            user_type_description,
+                                                            created_at,
                                                         } = meeting;
 
                                                         return (
-                                                            <tr key={UA_ID} className="">
-                                                                <td className="px-6 py-3 capitalize">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
-                                                                <td className="px-6 py-3">{UA_USREMAILADDRESS}</td>
-                                                                <td className="px-6 py-3">{USER_TYPE_DESCRIPTION}</td>
-                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(UAD_DATECREATED).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                            <tr key={user_account_id} className="">
+                                                                <td className="px-6 py-3 capitalize">{`${first_name} ${last_name}`}</td>
+                                                                <td className="px-6 py-3">{email_address}</td>
+                                                                <td className="px-6 py-3">{user_type_description}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex justify-between items-middle">
-                                                                    <Link to={`/users/update/${UA_ID}`} className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">Edit</Link>
+                                                                    <Link to={`/users/update/${user_account_id}`} className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">Edit</Link>
                                                                     </div>
                                                                 </td>
                                                             </tr>

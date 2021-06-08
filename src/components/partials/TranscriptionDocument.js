@@ -53,21 +53,21 @@ const TranscriptionDocument = ({
                         statements 
                         && statements.map(statement => {
                             const {
-                                S_ID,
-                                S_CREATED_AT,
-                                S_TRANSCRIPTION,
-                                UAD_FNAME,
-                                UAD_LNAME,
+                                statement_id,
+                                created_at,
+                                transcription,
+                                first_name,
+                                last_name,
                             } = statement;
 
                             return (
-                                <View key={S_ID} style={styles.row} wrap={false}>
+                                <View key={statement_id} style={styles.row} wrap={false}>
                                     <View style={styles.leftColumn}>
-                                        <Text style={styles.person}>{`${UAD_FNAME} ${UAD_LNAME}`}</Text>
-                                        <Text style={styles.date}>{dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}</Text>
+                                        <Text style={styles.person}>{`${first_name} ${last_name}`}</Text>
+                                        <Text style={styles.date}>{dayjs(created_at).format('MMM DD, YYYY h:mm A')}</Text>
                                     </View>
                                     <View style={styles.rightColumn}>
-                                        <Text style={styles.statement}>{S_TRANSCRIPTION}</Text>
+                                        <Text style={styles.statement}>{transcription}</Text>
                                     </View>
                                 </View>
                             );

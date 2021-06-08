@@ -77,18 +77,18 @@ const Logs = () => {
                                                 {
                                                     response.data.payload.map(meeting => {
                                                         const {
-                                                            UL_ID,
-                                                            UL_CREATED_AT,
-                                                            UAD_FNAME,
-                                                            UAD_LNAME,
-                                                            UL_DESCRIPTION,
+                                                            user_log_id,
+                                                            created_at,
+                                                            first_name,
+                                                            last_name,
+                                                            user_log_description,
                                                         } = meeting;
 
                                                         return (
-                                                            <tr key={UL_ID} className="">
-                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(UL_CREATED_AT).format('MMM DD, YYYY h:mm A')}`}</td>
-                                                                <td className="px-6 py-3">{`${UAD_FNAME} ${UAD_LNAME}`}</td>
-                                                                <td className="px-6 py-3">{UL_DESCRIPTION}</td>
+                                                            <tr key={user_log_id} className="">
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                                <td className="px-6 py-3">{`${first_name} ${last_name}`}</td>
+                                                                <td className="px-6 py-3">{user_log_description}</td>
                                                             </tr>
                                                         );
                                                     })

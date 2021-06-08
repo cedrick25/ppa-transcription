@@ -12,7 +12,7 @@ import SearchBox from '../partials/SearchBox';
 import Statement from '../partials/Statement';
 
 const Room = () => {
-    const { meeting_id: M_ID } = useParams();
+    const { meeting_id: meeting_id } = useParams();
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
 
@@ -47,7 +47,7 @@ const Room = () => {
 
         setLastTranscript(finalTranscript);
 
-        if (statement.length > 0) recordStatement.mutate({ M_ID, S_TRANSCRIPTION: statement });
+        if (statement.length > 0) recordStatement.mutate({ meeting_id, transcription: statement });
 
         return () => {
             console.log('stop listening')
@@ -55,11 +55,11 @@ const Room = () => {
         };
     }, [finalTranscript]);
 
-    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/M_ID/${M_ID}`));
+    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
 
-    const participants = useQuery('participants', () => axios.get(`/Meetings/participants/M_ID/${M_ID}`));
+    const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`));
 
-    const getStatements = (offset, query) => axios.get(`/Meetings/statements/M_ID/${M_ID}/limit/${limit}/offset/${offset}/like/${query}`);
+    const getStatements = (offset, query) => axios.get(`/Meetings/statements/meeting_id/${meeting_id}/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
@@ -88,18 +88,18 @@ const Room = () => {
         <div className="flex flex-col">
             <div className="flex justify-between">
                 <div>
-                    <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isLoading || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.M_NAME}</h1>
+                    <h1 className="text-gray-700 text-xl font-bold uppercase">{(meeting.isLoading || meeting.isError) ? 'Room' : meeting?.data?.data?.payload.meeting_name}</h1>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
                         {
                             (!meeting.isLoading && !meeting.isError)
-                            && `${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_START).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.M_SCHEDULE_DATE + ' ' + meeting?.data?.data?.payload.M_SCHEDULE_END).format('h:mm A')}`
+                            && `${dayjs(meeting?.data?.data?.payload.schedule_date).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_start).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_end).format('h:mm A')}`
                         }
                     </p>
                 </div>
                 <div className="flex items-center space-x-3">
                     {
                         isAdmin
-                        && <Link to={`/meetings/${M_ID}/transcript`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
+                        && <Link to={`/meetings/${meeting_id}/transcript`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -134,20 +134,20 @@ const Room = () => {
                     <div className="p-3">
                         {
                             participants.isLoading
-                                ? <div>Loading...</div>
+                                ? <div className="text-gray-600 text-sm">Loading...</div>
                                 : participants.isError
-                                    ? <div>No results found.</div>
+                                    ? <div className="text-gray-600 text-sm">No results found.</div>
                                     : participants.data.data.payload.length > 0
                                         ? participants.data.data.payload.map(participant => {
                                             const {
-                                                P_ID,
-                                                UAD_FNAME,
-                                                UAD_LNAME,
+                                                participant_id,
+                                                first_name,
+                                                last_name,
                                             } = participant;
 
                                             return (
-                                                <div key={P_ID} className="flex flex-col py-1 text-sm">
-                                                    <span className="font-semibold capitalize text-cool-gray-700">{`${UAD_FNAME} ${UAD_LNAME}`}</span>
+                                                <div key={participant_id} className="flex flex-col py-1 text-sm">
+                                                    <span className="font-semibold capitalize text-cool-gray-700">{`${first_name} ${last_name}`}</span>
                                                 </div>
                                             );
                                         })
@@ -183,21 +183,21 @@ const Room = () => {
                                                 {
                                                     response.data.payload.map(statement => {
                                                         const {
-                                                            S_ID,
-                                                            S_CREATED_AT,
-                                                            S_TRANSCRIPTION,
-                                                            UAD_FNAME,
-                                                            UAD_LNAME,
+                                                            statement_id,
+                                                            created_at,
+                                                            transcription,
+                                                            first_name,
+                                                            last_name,
                                                         } = statement;
 
                                                         return (
                                                             <Statement
-                                                                key={S_ID}
-                                                                id={S_ID}
+                                                                key={statement_id}
+                                                                id={statement_id}
                                                                 isAdmin={isAdmin}
-                                                                statement={S_TRANSCRIPTION}
-                                                                person={`${UAD_FNAME} ${UAD_LNAME}`}
-                                                                timeStamp={dayjs(S_CREATED_AT).format('MMM DD, YYYY h:mm A')}
+                                                                statement={transcription}
+                                                                person={`${first_name} ${last_name}`}
+                                                                timeStamp={dayjs(created_at).format('MMM DD, YYYY h:mm A')}
                                                             />
                                                         );
                                                     })
