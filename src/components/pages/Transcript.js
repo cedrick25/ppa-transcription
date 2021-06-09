@@ -7,7 +7,7 @@ import classnames from 'classnames';
 import TranscriptionDocument from '../partials/TranscriptionDocument';
 
 const Transcript = () => {
-    const { meeting_id: meeting_id } = useParams();
+    const { meeting_id } = useParams();
     const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
     const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
     const pdfTitle = title + ' Transcript';
