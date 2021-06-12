@@ -12,7 +12,7 @@ import SearchBox from '../partials/SearchBox';
 import Statement from '../partials/Statement';
 
 const Room = () => {
-    const { meeting_id: meeting_id } = useParams();
+    const { meeting_id } = useParams();
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
 

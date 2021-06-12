@@ -12,7 +12,7 @@ const Users = () => {
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
 
-    const getUsers = (offset, query) => axios.get(`/User_accounts/fetchAllUserAccounts/limit/${limit}/offset/${offset}/like/${query}`);
+    const getUsers = (offset, query) => axios.get(`/User_accounts/get/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,

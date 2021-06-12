@@ -32,8 +32,9 @@ const MeetingForm = () => {
     const { value: scheduleStart, bind: bindScheduleStart, setValue: setScheduleStart, reset: resetScheduleStart } = useInput('');
     const { value: scheduleEnd, bind: bindScheduleEnd, setValue: setScheduleEnd, reset: resetScheduleEnd } = useInput('');
     const { value: password, bind: bindPassword, setValue: setPassword, reset: resetPassword } = useInput('');
+    const { value: recipients, setValue: setRecipients } = useInput([]);
 
-    // const userTypes = useQuery('user_types', () => axios.get('/User_types/fetchAllUsertypes/'));
+    const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
     useQuery('user', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
@@ -62,12 +63,13 @@ const MeetingForm = () => {
             schedule_date: scheduleDate,
             schedule_start: scheduleStart,
             schedule_end: scheduleEnd,
-            M_PASSWORD: password,
+            meeting_password: password,
+            recipients,
         };
 
         // Send request to API
         validateForm(() => !meeting_id
-            ? insertuser.mutate({ fields })
+            ? insertuser.mutate({ ...fields })
             : updateUser.mutate({
                 user_account_id: meeting_id,
                 ...fields
@@ -75,7 +77,7 @@ const MeetingForm = () => {
         );
     };
 
-    const insertuser = useMutation(userData => axios.post('/Meetings/insert', userData), {
+    const insertuser = useMutation(userData => axios.post('/Meetings/create', userData), {
         onSuccess: () => {
             setStatus('Success');
             setMessage('Meeting Created!');
@@ -281,8 +283,11 @@ const MeetingForm = () => {
                                     closeMenuOnSelect={false}
                                     components={animatedComponents}
                                     isMulti
-                                    options={options}
+                                    options={users.data?.data?.payload?.map(user => ({ value: user.user_account_id, label: `${user.first_name} ${user.last_name}`}))}
                                     className="rounded-md shadow"
+                                    isDisabled={users.isLoading}
+                                    value={recipients}
+                                    onChange={setRecipients}
                                     styles={{
                                         control: (styles, state) => ({
                                             ...styles,
