@@ -6,6 +6,7 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import SearchBox from '../partials/SearchBox';
 import TableLoader from '../partials/placeholders/TableLoader';
+import PlusIcon from '../partials/icons/Plus';
 
 const Users = () => {
     const limit = 10;
@@ -48,9 +49,7 @@ const Users = () => {
                 </div>
 
                 <Link to="/users/create" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
+                    <PlusIcon className="h-5 w-5 mr-2"/>
                     New User
                 </Link>
             </div>

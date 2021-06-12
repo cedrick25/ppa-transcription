@@ -7,6 +7,7 @@ import SearchBox from '../partials/SearchBox';
 // import Alert from '../partials/Alert';
 // import Modal from '../partials/Modal';
 import TableLoader from '../partials/placeholders/TableLoader';
+import DownloadIcon from '../partials/icons/Download';
 
 const Logs = () => {
     const limit = 10;
@@ -49,9 +50,7 @@ const Logs = () => {
                 </div>
 
                 <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center disabled:opacity-50" disabled>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
+                    <DownloadIcon className="h-5 w-5 mr-2"/>
                     Download
                 </button>
             </div>
