@@ -5,21 +5,20 @@ import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 import classnames from 'classnames';
 import dayjs from 'dayjs';
-import Alert from '../partials/Alert';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
+
+import Alert from '../partials/Alert';
+import LockOpenIcon from '../partials/icons/LockOpen';
+import LockClosedIcon from '../partials/icons/LockClosed';
+import EyeIcon from '../partials/icons/Eye';
+import EyeOffIcon from '../partials/icons/EyeOff';
 
 const MeetingForm = () => {
     const { meeting_id } = useParams();
     const operation = !meeting_id ? 'Create' : 'Update';
 
     const animatedComponents = makeAnimated();
-
-    const options = [
-        { value: '1', label: 'John Doe' },
-        { value: '2', label: 'Jon Snow' },
-        { value: '3', label: 'Lexi Lore' }
-    ]
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -44,7 +43,7 @@ const MeetingForm = () => {
                 schedule_date: scheduleDate,
                 schedule_start: scheduleStart,
                 schedule_end: scheduleEnd,
-                M_PASSWORD: password,
+                password,
             } = response.data.payload;
 
             setMeetingName(meetingName);
@@ -52,65 +51,6 @@ const MeetingForm = () => {
             setScheduleStart(scheduleStart);
             setScheduleEnd(scheduleEnd);
             setPassword(password);
-        },
-    });
-
-    const onFormSubmit = e => {
-        e.preventDefault();
-
-        const fields = {
-            meeting_name: meetingName,
-            schedule_date: scheduleDate,
-            schedule_start: scheduleStart,
-            schedule_end: scheduleEnd,
-            meeting_password: password,
-            recipients,
-        };
-
-        // Send request to API
-        validateForm(() => !meeting_id
-            ? insertuser.mutate({ ...fields })
-            : updateUser.mutate({
-                user_account_id: meeting_id,
-                ...fields
-            })
-        );
-    };
-
-    const insertuser = useMutation(userData => axios.post('/Meetings/create', userData), {
-        onSuccess: () => {
-            setStatus('Success');
-            setMessage('Meeting Created!');
-            resetMeetingName(meetingName);
-            resetScheduleDate(scheduleDate);
-            resetScheduleStart(scheduleStart);
-            resetScheduleEnd(scheduleEnd);
-            resetPassword(password);
-        },
-        onError: error => {
-            const { errors, message } = error.response.data;
-
-            setStatus('Error');
-            setMessage(errors
-                ? Object.values(errors)
-                : [message]
-            );
-        },
-    });
-
-    const updateUser = useMutation(userData => axios.post('/Meetings/update', userData), {
-        onSuccess: () => {
-            setStatus('Success');
-            setMessage('Meeting Updated!');
-        },
-        onError: error => {
-            const { errors, message } = error.response.data;
-
-            setStatus('Error');
-            setMessage(errors
-                ? Object.values(errors)
-                : [message]
-            );
         },
     });
 
@@ -130,13 +70,81 @@ const MeetingForm = () => {
         }
     };
 
+    const createMeeting = useMutation(data => axios.post('/Meetings/create', data), {
+        onSuccess: () => {
+            setStatus('Success');
+            setMessage('Meeting Created!');
+            resetMeetingName();
+            resetScheduleDate();
+            resetScheduleStart();
+            resetScheduleEnd();
+            resetPassword();
+        },
+        onError: error => {
+            const { errors, message } = error.response.data;
+
+            setStatus('Error');
+            setMessage(errors
+                ? Object.values(errors)
+                : [message]
+            );
+        },
+    });
+
+    const updateMeeting = useMutation(data => axios.post('/Meetings/update', data), {
+        onSuccess: () => {
+            setStatus('Success');
+            setMessage('Meeting Updated!');
+        },
+        onError: error => {
+            const { errors, message } = error.response.data;
+
+            setStatus('Error');
+            setMessage(errors
+                ? Object.values(errors)
+                : [message]
+            );
+        },
+    });
+
+    const onFormSubmit = e => {
+        e.preventDefault();
+
+        const fields = {
+            meeting_name: meetingName,
+            schedule_date: scheduleDate,
+            schedule_start: scheduleStart,
+            schedule_end: scheduleEnd,
+            meeting_password: password,
+            recipients,
+        };
+
+        // Send request to API
+        validateForm(() => !meeting_id
+            ? createMeeting.mutate({ ...fields })
+            : updateMeeting.mutate({
+                meeting_id,
+                ...fields
+            })
+        );
+    };
+
     return (
         <div>
             <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">{operation + ' Meeting'}</h1>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
-                    {message && <Alert type={status.toLocaleLowerCase()} title={status} showIcon={false}>{message}</Alert>}
+                    {
+                        message && <Alert type={status.toLocaleLowerCase()} title={status} showIcon={false}>
+                            {
+                                message instanceof Array
+                                    ? message.map(m => <p>{m}</p>)
+                                    : message
+                            }
+                        </Alert>
+                    }
+
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
                             <label htmlFor="meeting_name" className="font-semibold text-gray-500">Meeting Name</label>
@@ -147,7 +155,7 @@ const MeetingForm = () => {
                                     'border-red-400 outline-none shadow-none': errors.meetingName
                                 })}
                                 {...bindMeetingName}
-                                placeholder="Juan"
+                                placeholder="Sprint Planning"
                                 autoComplete="off"
                                 autoCapitalize="off"
                                 required
@@ -216,9 +224,7 @@ const MeetingForm = () => {
                                         'bg-light-blue-500 text-white': !isPrivate
                                     })}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 015.905-.75 1 1 0 001.937-.5A5.002 5.002 0 0010 2z" />
-                                    </svg>
+                                    <LockOpenIcon className="h-4 w-4 mr-1" />
                                     Public
                                 </button>
                                 <button type="button"
@@ -228,9 +234,7 @@ const MeetingForm = () => {
                                         'bg-light-blue-500 text-white': isPrivate
                                     })}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                                    </svg>
+                                    <LockClosedIcon className="h-4 w-4 mr-1" />
                                     Private
                                 </button>
                             </div>
@@ -255,16 +259,10 @@ const MeetingForm = () => {
                                     <button type="button" aria-label="Toggle Password" className="focus:outline-none" onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
                                         {
                                             isPasswordVisible
-                                            ? <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clipRule="evenodd" />
-                                            <path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z" />
-                                          </svg>
-                                            : <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                                            <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                                        </svg>
+                                                ? <EyeIcon className="h-4 w-4" />
+                                                : <EyeOffIcon className="h-4 w-4" />
                                         }
-                                        
+
                                     </button>
                                 </div>
                                 <p className="text-red-500 text-xs font-semibold">{errors.password}</p>
@@ -277,7 +275,7 @@ const MeetingForm = () => {
                         &&
                         <div className="flex space-x-5">
                             <div className="w-full flex flex-col space-y-2 mt-3">
-                                <label htmlFor="recipients" className="font-semibold text-gray-500">Send Notification</label>
+                                <label htmlFor="recipients" className="font-semibold text-gray-500">Invite Users</label>
 
                                 <Select
                                     closeMenuOnSelect={false}
@@ -321,6 +319,7 @@ const MeetingForm = () => {
                                         }),
                                     }}
                                 />
+                                <small className="text-gray-600">* Users selected above will receive notifcations containing the meeting password.</small>
                                 <p className="text-red-500 text-xs font-semibold">{errors.meetingName}</p>
                             </div>
                         </div>
