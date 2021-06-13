@@ -31,7 +31,7 @@ const MeetingForm = () => {
     const { value: scheduleStart, bind: bindScheduleStart, setValue: setScheduleStart, reset: resetScheduleStart } = useInput('');
     const { value: scheduleEnd, bind: bindScheduleEnd, setValue: setScheduleEnd, reset: resetScheduleEnd } = useInput('');
     const { value: password, bind: bindPassword, setValue: setPassword, reset: resetPassword } = useInput('');
-    const { value: recipients, setValue: setRecipients } = useInput([]);
+    const { value: recipients, setValue: setRecipients, reset: resetRecipients } = useInput([]);
 
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
@@ -79,6 +79,7 @@ const MeetingForm = () => {
             resetScheduleStart();
             resetScheduleEnd();
             resetPassword();
+            resetRecipients();
         },
         onError: error => {
             const { errors, message } = error.response.data;

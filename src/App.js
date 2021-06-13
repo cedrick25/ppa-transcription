@@ -31,6 +31,7 @@ const Transcript  = lazy(() => import('./components/pages/Transcript'));
 const Users       = lazy(() => import('./components/pages/Users'));
 const UserForm    = lazy(() => import('./components/pages/UserForm'));
 const Logs        = lazy(() => import('./components/pages/Logs'));
+const Notifications        = lazy(() => import('./components/pages/Notifications'));
 
 function App() {
     // * Dark Mode
@@ -65,6 +66,7 @@ function App() {
         '/users',
         '/users/create',
         '/users/update/:user_id',
+        '/notifications',
         '/logs',
     ];
 
@@ -100,6 +102,7 @@ function App() {
                                                 {/* Body */}
                                                 <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
                                                     <Switch>
+                                                        <PrivateRoute exact path="/notifications" component={Notifications}/>
                                                         <PrivateRoute exact path="/meetings" component={Meetings}/>
                                                         <PrivateRoute exact path="/meetings/create" component={MeetingForm}/>
                                                         <PrivateRoute exact path="/meetings/update/:meeting_id" component={UserForm} roles={[1]}/>

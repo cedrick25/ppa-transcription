@@ -79,9 +79,7 @@ const Meetings = ({ history }) => {
         setOffset(0);
     };
 
-    const joinMeeting = useMutation(data => axios.get(`/Meetings/join/meeting_id/${data.meeting_id}`), {
-        onMutate: data => history.replace(`/meetings/${data.meeting_id}`)
-    });
+    const joinMeeting = meeting_id => history.replace(`/meetings/${meeting_id}`);
 
     const validateForm = e => {
         e.preventDefault();
@@ -192,7 +190,7 @@ const Meetings = ({ history }) => {
                                                                 <td className="px-6 py-3">{`${first_name} ${last_name}`}</td>
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex justify-between items-middle">
-                                                                        <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting.mutate({ meeting_id })}>Join</button>
+                                                                        <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting(meeting_id)}>Join</button>
                                                                     
                                                                         {
                                                                             // Show Dropdown if User is Meeting Host or has Admin Role
