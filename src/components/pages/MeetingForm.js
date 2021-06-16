@@ -190,7 +190,7 @@ const MeetingForm = () => {
                                 })}
                                 {...bindScheduleStart}
                                 autoComplete="off"
-                                min={dayjs().format('H:mm')}
+                                min={scheduleDate === dayjs().format('YYYY-MM-DD') ? dayjs().format('H:mm') : null}
                                 required
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.scheduleStart}</p>
