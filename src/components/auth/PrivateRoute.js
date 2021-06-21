@@ -41,6 +41,7 @@ const PrivateRoute = ({ component: Component, roles: allowedRoles, ...rest }) =>
                 }
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [location, authDispatch]);
 
     // console.log(auth)

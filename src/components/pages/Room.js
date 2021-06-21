@@ -21,7 +21,7 @@ const Room = ({ history }) => {
     const [meetingName, setMeetingName] = useState('Room');
     const [meetingDetails, setMeetingDetails] = useState('');
     const [meetingPassword, setMeetingPassword] = useState('');
-    const { value: password, bind: bindPassword, setValue: setPassword, reset: resetPassword } = useInput('');
+    const { value: password, bind: bindPassword } = useInput('');
 
     const limit = 10;
     const [offset, setOffset] = useState(0);
@@ -60,6 +60,7 @@ const Room = ({ history }) => {
             console.log('stop listening')
             SpeechRecognition.stopListening();
         };
+         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [finalTranscript]);
 
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
@@ -76,14 +77,17 @@ const Room = ({ history }) => {
             setMeetingName(meeting_name);
             setMeetingDetails(`${dayjs(schedule_date).format('MMM DD, YYYY')} ${dayjs(schedule_date + ' ' + schedule_start).format('h:mm A')} - ${dayjs(schedule_date + ' ' + schedule_end).format('h:mm A')}`);
             setMeetingPassword(meeting_password);
+            setIsAuthorized(meeting_password === '');
         },
     });
 
-    // useQuery('join', () => axios.get(`/Meetings/join/meeting_id/${meeting_id}`), {
-    //     // enabled: meetingPassword === '' || isAuthorized || isAdmin,
-    //     enabled: meetingPassword === '' || isAuthorized === true,
-    //     retry: false,
-    // });
+    const joinMeeting = useMutation(data =>  axios.get(`/Meetings/join/meeting_id/${data.meeting_id}`));
+
+    useEffect(() => {
+        if (isAuthorized) joinMeeting.mutate({ meeting_id });
+
+         // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthorized, meeting_id]);
 
     const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`));
 
@@ -115,8 +119,7 @@ const Room = ({ history }) => {
     };
 
     return (
-        // !isAuthorized && !isAdmin && meetingPassword !== ''
-        !isAuthorized && meetingPassword !== ''
+        !isAuthorized
             ? <>
                 <h1 className="text-gray-700 text-xl font-bold uppercase">{meetingName}</h1>
                 <form className="flex items-end space-x-5 mt-3" onSubmit={authorize}>
@@ -141,7 +144,10 @@ const Room = ({ history }) => {
                 </form>
             </>
             :
-            <div className="flex flex-col">
+            <div className={classnames('flex flex-col', { 
+                // 'flex': !isLocked,
+                // 'hidden': isLocked,
+            })}>
                 <div className="flex justify-between">
                     <div>
                         <h1 className="text-gray-700 text-xl font-bold uppercase">{meetingName}</h1>

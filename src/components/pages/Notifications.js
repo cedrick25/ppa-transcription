@@ -13,7 +13,7 @@ import Modal from '../partials/Modal';
 dayjs.extend(relativeTime);
 
 const Notifications = () => {
-    const limit = 10;
+    const limit = 2;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
 
@@ -30,8 +30,8 @@ const Notifications = () => {
         refetch
     } = useQuery(['notifications', offset, query], () => getNotifications(offset, query), {
         retry: false,
-        keepPreviousData: true,
-        staleTime: 'Infinity'
+        // keepPreviousData: true,
+        // staleTime: 'Infinity'
     });
 
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
@@ -56,7 +56,7 @@ const Notifications = () => {
         setNotificationTitle(notificationTitle);
         setNotificationDescription(notificationDescription);
 
-        console.log(is_read)
+        // console.log(is_read)
 
         if (is_read === 'N') openNotification.mutate({ notification_id: notificationId });
 

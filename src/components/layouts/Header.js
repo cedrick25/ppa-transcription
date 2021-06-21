@@ -12,9 +12,12 @@ const Header = ({ title, children }) => {
     const [auth, dispatch] = useContext(AuthContext);
     const [isOpen, setIsOpen] = useState(false);
     const location = useLocation();
-    const { id, email, first_name, last_name } = auth.user;
+    // const { id, email, first_name, last_name } = auth.user;
+    const { email, first_name, last_name } = auth.user;
 
-    const unread = useQuery('unread', () => axios.get('/Notifications/unread'));
+    const unread = useQuery('unread', () => axios.get('/Notifications/unread'), {
+        refetchInterval: 1000
+    });
 
     useEffect(() => {
         // console.log(location)
@@ -51,9 +54,9 @@ const Header = ({ title, children }) => {
                                     {
                                         (
                                             unread.data?.data?.payload?.count
-                                            && <span class="absolute right-4 -top-1 flex h-5 w-5">
-                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                                <span class="relative rounded-full h-5 w-5 bg-red-400 text-xs text-white flex justify-center items-center z-50">{unread.data.data.payload.count}</span>
+                                            && <span className="absolute right-4 -top-1 flex h-5 w-5">
+                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                                <span className="relative rounded-full h-5 w-5 bg-red-400 text-xs text-white flex justify-center items-center z-50">{unread.data.data.payload.count}</span>
                                             </span>
                                         ) 
                                         || ''

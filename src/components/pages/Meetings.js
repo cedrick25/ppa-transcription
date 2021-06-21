@@ -12,7 +12,7 @@ import Modal from '../partials/Modal';
 import TableLoader from '../partials/placeholders/TableLoader';
 import PlusIcon from '../partials/icons/Plus';
 
-const Meetings = ({ history }) => {
+const Meetings = () => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
@@ -71,15 +71,9 @@ const Meetings = ({ history }) => {
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
-        // // Do not accept spaces
-        // if (e.currentTarget.value.includes(' '))
-        //     e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
-
         callback(e.target.value);
         setOffset(0);
     };
-
-    const joinMeeting = meeting_id => history.replace(`/meetings/${meeting_id}`);
 
     const validateForm = e => {
         e.preventDefault();
@@ -190,7 +184,7 @@ const Meetings = ({ history }) => {
                                                                 <td className="px-6 py-3">{`${first_name} ${last_name}`}</td>
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex justify-between items-middle">
-                                                                        <button type="button" className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600" onClick={() => joinMeeting(meeting_id)}>Join</button>
+                                                                        <Link to={`meetings/${meeting_id}`} className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">Join</Link>
                                                                     
                                                                         {
                                                                             // Show Dropdown if User is Meeting Host or has Admin Role
