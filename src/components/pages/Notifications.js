@@ -13,7 +13,7 @@ import Modal from '../partials/Modal';
 dayjs.extend(relativeTime);
 
 const Notifications = () => {
-    const limit = 2;
+    const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
 
@@ -42,7 +42,7 @@ const Notifications = () => {
     };
 
     const openNotification = useMutation(data => axios.get(`/Notifications/open/notification_id/${data.notification_id}`), {
-        onMutate: refetch
+        onSuccess: refetch
     });
 
     const showModal = (

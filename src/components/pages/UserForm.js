@@ -59,7 +59,7 @@ const UserForm = () => {
 
         // Send request to API
         validateForm(() => !user_id
-            ? insertuser.mutate({
+            ? insertUser.mutate({
                 password,
                 password_confirmation: passwordConfirmation,
                 ...fields
@@ -71,7 +71,7 @@ const UserForm = () => {
         );
     };
 
-    const insertuser = useMutation(userData => axios.post('/User_accounts/insert', userData), {
+    const insertUser = useMutation(userData => axios.post('/User_accounts/insert', userData), {
         onSuccess: () => {
             setStatus('Success');
             setMessage('User Created!');

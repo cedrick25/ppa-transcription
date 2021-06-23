@@ -25,6 +25,7 @@ const MeetingForm = () => {
     const [status, setStatus] = useState('Error');
     const [isPrivate, setIsPrivate] = useState(false);
     const [isPasswordVisible, setIsPasswordVisible] = useState(true);
+    const [isScheduleDisabled, setIsScheduleDisabled] = useState(meeting_id);
 
     const { value: meetingName, bind: bindMeetingName, setValue: setMeetingName, reset: resetMeetingName } = useInput('');
     const { value: scheduleDate, bind: bindScheduleDate, setValue: setScheduleDate, reset: resetScheduleDate } = useInput('');
@@ -35,7 +36,7 @@ const MeetingForm = () => {
 
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
-    useQuery('user', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
+    useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
             const {
@@ -43,13 +44,14 @@ const MeetingForm = () => {
                 schedule_date: scheduleDate,
                 schedule_start: scheduleStart,
                 schedule_end: scheduleEnd,
-                password,
+                meeting_password: password,
             } = response.data.payload;
 
             setMeetingName(meetingName);
             setScheduleDate(scheduleDate);
             setScheduleStart(scheduleStart);
             setScheduleEnd(scheduleEnd);
+            setIsPrivate(password !== '');
             setPassword(password);
         },
     });
@@ -58,9 +60,9 @@ const MeetingForm = () => {
         const validationErrors = {};
 
         if (!meetingName) validationErrors.meetingName = 'Meeting Name is required';
-        if (!scheduleDate) validationErrors.scheduleDate = 'Schedule Date is required';
-        if (!scheduleStart) validationErrors.scheduleStart = 'Schedule Start is required';
-        if (!scheduleEnd) validationErrors.scheduleEnd = 'Schedule End is required';
+        if (!isScheduleDisabled && !scheduleDate) validationErrors.scheduleDate = 'Schedule Date is required';
+        if (!isScheduleDisabled && !scheduleStart) validationErrors.scheduleStart = 'Schedule Start is required';
+        if (!isScheduleDisabled && !scheduleEnd) validationErrors.scheduleEnd = 'Schedule End is required';
         if (isPrivate && !password) validationErrors.password = 'Password is required';
 
         setErrors(validationErrors);
@@ -96,6 +98,7 @@ const MeetingForm = () => {
         onSuccess: () => {
             setStatus('Success');
             setMessage('Meeting Updated!');
+            resetRecipients();
         },
         onError: error => {
             const { errors, message } = error.response.data;
@@ -119,6 +122,16 @@ const MeetingForm = () => {
             meeting_password: password,
             recipients,
         };
+
+        if (isScheduleDisabled) {
+            delete fields.schedule_date;
+            delete fields.schedule_start;
+            delete fields.schedule_end;
+        }
+
+        if (!isPrivate) {
+            fields.meeting_password = '';
+        }
 
         // Send request to API
         validateForm(() => !meeting_id
@@ -170,13 +183,15 @@ const MeetingForm = () => {
                             <input type="date"
                                 id="schedule_date"
                                 name="schedule_date"
-                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                    'border-red-400 outline-none shadow-none': errors.scheduleDate
+                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none disabled:bg-gray-200 disabled:cursor-not-allowed', {
+                                    'border-red-400 outline-none shadow-none': errors.scheduleDate,
+                                    'border-gray-200 cursor-not-allowed': isScheduleDisabled,
                                 })}
                                 {...bindScheduleDate}
                                 autoComplete="off"
-                                min={dayjs().format('YYYY-MM-DD')}
+                                min={!isScheduleDisabled && dayjs().format('YYYY-MM-DD')}
                                 required
+                                disabled={isScheduleDisabled}
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.scheduleDate}</p>
                         </div>
@@ -185,13 +200,15 @@ const MeetingForm = () => {
                             <input type="time"
                                 id="schedule_start"
                                 name="schedule_start"
-                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                    'border-red-400 outline-none shadow-none': errors.scheduleStart
+                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none disabled:bg-gray-200 disabled:cursor-not-allowed', {
+                                    'border-red-400 outline-none shadow-none': errors.scheduleStart,
+                                    'border-gray-200 cursor-not-allowed': isScheduleDisabled,
                                 })}
                                 {...bindScheduleStart}
                                 autoComplete="off"
-                                min={scheduleDate === dayjs().format('YYYY-MM-DD') ? dayjs().format('H:mm') : null}
+                                min={!isScheduleDisabled && (scheduleDate === dayjs().format('YYYY-MM-DD') ? dayjs().format('H:mm') : null)}
                                 required
+                                disabled={isScheduleDisabled}
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.scheduleStart}</p>
                         </div>
@@ -202,16 +219,24 @@ const MeetingForm = () => {
                                 name="schedule_end"
                                 className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none disabled:bg-gray-200', {
                                     'border-red-400 outline-none shadow-none': errors.scheduleEnd,
-                                    'border-gray-200': !scheduleStart,
+                                    'border-gray-200 cursor-not-allowed': isScheduleDisabled || !scheduleStart,
                                 })}
 
                                 {...bindScheduleEnd}
                                 autoComplete="off"
                                 min={scheduleStart}
                                 required
-                                disabled={!scheduleStart}
+                                disabled={isScheduleDisabled || !scheduleStart}
                             />
                             <p className="text-red-500 text-xs font-semibold">{errors.scheduleEnd}</p>
+                            {
+                                operation === 'Update' && (
+                                    isScheduleDisabled 
+                                        ? <button type="button" onClick={() => setIsScheduleDisabled(false)} className="text-blue-500 hover:text-blue-400 text-xs font-semibold text-right focus:outline-none">Reschedule</button>
+                                        : <button type="button" onClick={() => setIsScheduleDisabled(true)} className="text-red-500 hover:text-red-400 text-xs font-semibold text-right focus:outline-none">Cancel</button>
+                                )
+                            }
+                            
                         </div>
                     </div>
                     <div className="md:flex">

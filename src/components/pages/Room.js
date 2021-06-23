@@ -64,6 +64,7 @@ const Room = ({ history }) => {
     }, [finalTranscript]);
 
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
+        refetchOnWindowFocus: false,
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
             const {

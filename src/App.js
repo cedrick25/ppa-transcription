@@ -105,7 +105,7 @@ function App() {
                                                         <PrivateRoute exact path="/notifications" component={Notifications}/>
                                                         <PrivateRoute exact path="/meetings" component={Meetings}/>
                                                         <PrivateRoute exact path="/meetings/create" component={MeetingForm}/>
-                                                        <PrivateRoute exact path="/meetings/update/:meeting_id" component={UserForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/meetings/update/:meeting_id" component={MeetingForm}/>
                                                         <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
                                                         <PrivateRoute exact path="/meetings/:meeting_id/transcript" component={Transcript} />
                                                         <PrivateRoute exact path="/users" component={Users} roles={[1]}/>
