@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useInput } from '../../hooks/input-hook';
+import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 import classnames from 'classnames';
@@ -14,9 +15,10 @@ import LockClosedIcon from '../partials/icons/LockClosed';
 import EyeIcon from '../partials/icons/Eye';
 import EyeOffIcon from '../partials/icons/EyeOff';
 
-const MeetingForm = () => {
+const MeetingForm = ({ history }) => {
     const { meeting_id } = useParams();
     const operation = !meeting_id ? 'Create' : 'Update';
+    const [auth,] = useContext(AuthContext);
 
     const animatedComponents = makeAnimated();
 
@@ -27,6 +29,8 @@ const MeetingForm = () => {
     const [isPasswordVisible, setIsPasswordVisible] = useState(true);
     const [isScheduleDisabled, setIsScheduleDisabled] = useState(meeting_id);
 
+    const [host, setHost] = useState();
+
     const { value: meetingName, bind: bindMeetingName, setValue: setMeetingName, reset: resetMeetingName } = useInput('');
     const { value: scheduleDate, bind: bindScheduleDate, setValue: setScheduleDate, reset: resetScheduleDate } = useInput('');
     const { value: scheduleStart, bind: bindScheduleStart, setValue: setScheduleStart, reset: resetScheduleStart } = useInput('');
@@ -36,10 +40,20 @@ const MeetingForm = () => {
 
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
+    useEffect(() => {
+        console.log(host)
+
+        if (typeof host !== 'undefined' && (auth.user.user_type !== '1' && auth.user.id !== host)) history.replace('/meetings');
+
+        
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [host]);
+
     useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
             const {
+                user_account_id: host,
                 meeting_name: meetingName,
                 schedule_date: scheduleDate,
                 schedule_start: scheduleStart,
@@ -47,6 +61,7 @@ const MeetingForm = () => {
                 meeting_password: password,
             } = response.data.payload;
 
+            setHost(host);
             setMeetingName(meetingName);
             setScheduleDate(scheduleDate);
             setScheduleStart(scheduleStart);
@@ -189,7 +204,7 @@ const MeetingForm = () => {
                                 })}
                                 {...bindScheduleDate}
                                 autoComplete="off"
-                                min={!isScheduleDisabled && dayjs().format('YYYY-MM-DD')}
+                                min={!isScheduleDisabled ? dayjs().format('YYYY-MM-DD') : null}
                                 required
                                 disabled={isScheduleDisabled}
                             />
@@ -206,7 +221,7 @@ const MeetingForm = () => {
                                 })}
                                 {...bindScheduleStart}
                                 autoComplete="off"
-                                min={!isScheduleDisabled && (scheduleDate === dayjs().format('YYYY-MM-DD') ? dayjs().format('H:mm') : null)}
+                                min={!isScheduleDisabled ? (scheduleDate === dayjs().format('YYYY-MM-DD') ? dayjs().format('H:mm') : null) : null}
                                 required
                                 disabled={isScheduleDisabled}
                             />

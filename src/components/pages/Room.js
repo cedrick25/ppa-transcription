@@ -87,7 +87,7 @@ const Room = ({ history }) => {
     useEffect(() => {
         if (isAuthorized) joinMeeting.mutate({ meeting_id });
 
-         // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isAuthorized, meeting_id]);
 
     const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`));
