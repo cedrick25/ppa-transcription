@@ -41,11 +41,8 @@ const MeetingForm = ({ history }) => {
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
     useEffect(() => {
-        console.log(host)
-
         if (typeof host !== 'undefined' && (auth.user.user_type !== '1' && auth.user.id !== host)) history.replace('/meetings');
 
-        
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [host]);
 

@@ -15,6 +15,7 @@ import Statement from '../partials/Statement';
 const Room = ({ history }) => {
     const { meeting_id } = useParams();
     const [auth,] = useContext(AuthContext);
+    const [host, setHost] = useState();
     const isAdmin = auth.user.user_type === '1';
 
     const [isAuthorized, setIsAuthorized] = useState(false);
@@ -68,6 +69,7 @@ const Room = ({ history }) => {
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
             const {
+                user_account_id: host,
                 meeting_name,
                 meeting_password,
                 schedule_date,
@@ -75,6 +77,7 @@ const Room = ({ history }) => {
                 schedule_end,
             } = response.data.payload;
 
+            setHost(host);
             setMeetingName(meeting_name);
             setMeetingDetails(`${dayjs(schedule_date).format('MMM DD, YYYY')} ${dayjs(schedule_date + ' ' + schedule_start).format('h:mm A')} - ${dayjs(schedule_date + ' ' + schedule_end).format('h:mm A')}`);
             setMeetingPassword(meeting_password);
@@ -98,6 +101,7 @@ const Room = ({ history }) => {
         isLoading,
         isError,
         data: response,
+        refetch,
     } = useQuery(['statements', offset, query], () => getStatements(offset, query), {
         retry: false,
     });
@@ -156,7 +160,7 @@ const Room = ({ history }) => {
                     </div>
                     <div className="flex items-center space-x-3">
                         {
-                            isAdmin
+                            (isAdmin || auth.user.id === host)
                             && <Link to={`/meetings/${meeting_id}/transcript`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -252,10 +256,11 @@ const Room = ({ history }) => {
                                                                 <Statement
                                                                     key={statement_id}
                                                                     id={statement_id}
-                                                                    isAdmin={isAdmin}
+                                                                    editable={(isAdmin || auth.user.id === host)}
                                                                     statement={transcription}
                                                                     person={`${first_name} ${last_name}`}
                                                                     timeStamp={dayjs(created_at).format('MMM DD, YYYY h:mm A')}
+                                                                    onDelete={refetch}
                                                                 />
                                                             );
                                                         })

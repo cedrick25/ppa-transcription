@@ -1,16 +1,35 @@
+import { useState, useContext, useEffect } from 'react';
 import { useParams } from "react-router-dom";
 import { useQuery } from 'react-query';
+import { AuthContext } from '../../contexts/AuthContext';
 import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import classnames from 'classnames';
 import TranscriptionDocument from '../partials/TranscriptionDocument';
 
-const Transcript = () => {
+const Transcript = ({ history }) => {
     const { meeting_id } = useParams();
     const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
     const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
     const pdfTitle = title + ' Transcript';
+    const [auth,] = useContext(AuthContext);
+    const [host, setHost] = useState();
+
+    useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
+        enabled: typeof meeting_id !== 'undefined',
+        onSuccess: response => {
+            const { user_account_id: host } = response.data.payload;
+
+            setHost(host);
+        },
+    });
+
+    useEffect(() => {
+        if (typeof host !== 'undefined' && (auth.user.user_type !== '1' && auth.user.id !== host)) history.replace('/meetings');
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [host]);
 
     const getStatements = () => axios.get(`/Meetings/statements/meeting_id/${meeting_id}`);
     const {
