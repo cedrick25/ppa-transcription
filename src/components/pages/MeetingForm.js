@@ -48,6 +48,7 @@ const MeetingForm = ({ history }) => {
 
     useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
+        retry: false,
         onSuccess: response => {
             const {
                 user_account_id: host,
@@ -66,6 +67,7 @@ const MeetingForm = ({ history }) => {
             setIsPrivate(password !== '');
             setPassword(password);
         },
+        onError: () => history.replace('/meetings'),
     });
 
     const validateForm = callback => {

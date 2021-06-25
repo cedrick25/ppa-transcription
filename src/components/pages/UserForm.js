@@ -5,27 +5,36 @@ import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 import classnames from 'classnames';
 import Alert from '../partials/Alert';
+import Select from 'react-select';
+import makeAnimated from 'react-select/animated';
 
-const UserForm = () => {
+const UserForm = ({ history }) => {
     const { user_id } = useParams();
     const operation = !user_id ? 'Create' : 'Update';
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
+    const animatedComponents = makeAnimated();
+
     const { value: firstName, bind: bindFirstName, setValue: setFirstName, reset: resetFirstName } = useInput('');
     const { value: middleName, bind: bindMiddleName, setValue: setMiddleName, reset: resetMiddleName } = useInput('');
     const { value: lastName, bind: bindLastName, setValue: setLastName, reset: resetLastName } = useInput('');
-    const { value: userType, bind: bindUserType, setValue: setUserType } = useInput('2');
+    const { value: userType, setValue: setUserType } = useInput('');
+    const { value: office, setValue: setOffice, reset: resetOffice } = useInput('');
+    const { value: position, setValue: setPosition, reset: resetPosition } = useInput('');
     const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
     const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
     const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
 
-    // const userTypes = useQuery('user_types', () => axios.get('/User_types/fetchAllUsertypes/'));
+    const userTypes = useQuery('user_types', () => axios.get('/User_types/get'));
+    const offices = useQuery('offices', () => axios.get('/Field_office/get'));
+    const positions = useQuery('positions', () => axios.get('/Position/get'));
 
     useQuery('user', () => axios.get(`/User_Accounts/get/user_account_id/${user_id}`), {
         enabled: typeof user_id !== 'undefined',
+        retry: false,
         onSuccess: response => {
             const {
                 email_address: emailAddress,
@@ -34,15 +43,29 @@ const UserForm = () => {
                 middle_name: middleName,
                 last_name: lastName,
                 contact_number: contactNumber,
+                field_office_id: office,
+                position_id: position,
             } = response.data.payload;
 
             setEmailAddress(emailAddress);
-            setUserType(userType);
             setFirstName(firstName);
             setMiddleName(middleName);
             setLastName(lastName);
             setContactNumber(contactNumber);
+            setUserType(userTypes.data?.data?.payload
+                ?.map(obj => ({ value: obj.user_type_id, label: obj.user_type_description}))
+                .find(obj => obj.value === userType)
+            );
+            setOffice(offices.data?.data?.payload
+                ?.map(obj => ({ value: obj.ID, label: obj.NAME}))
+                .find(obj => obj.value === office)
+            );
+            setPosition(positions.data?.data?.payload
+                ?.map(obj => ({ value: obj.position_id, label: obj.position_name}))
+                .find(obj => obj.value === position)
+            );
         },
+        onError: () => history.replace('/users'),
     });
 
     const onFormSubmit = e => {
@@ -50,11 +73,13 @@ const UserForm = () => {
 
         const fields = {
             email_address: emailAddress,
-            user_type_id: userType,
+            user_type_id: userType.value,
             first_name: firstName,
             middle_name: middleName,
             last_name: lastName,
             contact_number: contactNumber,
+            field_office_id: office.value,
+            position_id: position.value,
         };
 
         // Send request to API
@@ -83,6 +108,8 @@ const UserForm = () => {
             resetContactNumber();
             resetPassword();
             resetPasswordConfirmation();
+            resetOffice();
+            resetPosition();
         },
         onError: error => {
             const { errors, message } = error.response.data;
@@ -122,6 +149,8 @@ const UserForm = () => {
         // if (!contactNumber) validationErrors.contactNumber = 'Contact Number is required';
         if (!user_id && !password) validationErrors.password = 'Password is required';
         if (!user_id && !passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required';
+        if (!office) validationErrors.office = 'Office is required';
+        if (!position) validationErrors.position = 'Position is required';
 
         setErrors(validationErrors);
 
@@ -186,16 +215,89 @@ const UserForm = () => {
                         </div>
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
-                            <select name="user_type"
-                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                    'border-red-400 outline-none shadow-none': errors.userType
-                                })}
-                                {...bindUserType}
-                            >
-                                <option value="2">User</option>
-                                <option value="1">Admin</option>
-                            </select>
+                            <Select
+                                isClearable={true}
+                                components={animatedComponents}
+                                options={userTypes.data?.data?.payload?.map(ut => ({ value: ut.user_type_id, label: ut.user_type_description}))}
+                                className="rounded-md shadow"
+                                isRequired={true}
+                                isDisabled={userTypes.isLoading}
+                                value={userType}
+                                onChange={setUserType}
+                                styles={{
+                                    control: (styles, state) => ({
+                                        ...styles,
+                                        borderWidth: '2px',
+                                        borderStyle: 'solid',
+                                        borderColor: state.isFocused ? '#38BDF8' : (errors.userType ? '#F87171' : 'white'),
+                                        borderRadius: '0.375rem',
+                                        boxShadow: 'none',
+                                        padding: '0 0.125rem',
+                                        ':hover': {
+                                            borderColor: state.isFocused ? '#38BDF8' : (errors.userType ? '#F87171' : 'white'),
+                                        },
+                                    }),
+                                }}
+                            />
                             <p className="text-red-500 text-xs font-semibold">{errors.userType}</p>
+                        </div>
+                    </div>
+                    <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="office" className="font-semibold text-gray-500">Office</label>
+                            <Select
+                                isClearable={true}
+                                components={animatedComponents}
+                                options={offices.data?.data?.payload?.map(o => ({ value: o.ID, label: o.NAME}))}
+                                className="rounded-md shadow"
+                                isRequired={true}
+                                isDisabled={offices.isLoading}
+                                value={office}
+                                onChange={setOffice}
+                                styles={{
+                                    control: (styles, state) => ({
+                                        ...styles,
+                                        borderWidth: '2px',
+                                        borderStyle: 'solid',
+                                        borderColor: state.isFocused ? '#38BDF8' : (errors.office ? '#F87171' : 'white'),
+                                        borderRadius: '0.375rem',
+                                        boxShadow: 'none',
+                                        padding: '0 0.125rem',
+                                        ':hover': {
+                                            borderColor: state.isFocused ? '#38BDF8' : (errors.office ? '#F87171' : 'white'),
+                                        },
+                                    }),
+                                }}
+                            />
+                            <p className="text-red-500 text-xs font-semibold">{errors.office}</p>
+                        </div>
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="position" className="font-semibold text-gray-500">Position</label>
+                            <Select
+                                isClearable={true}
+                                components={animatedComponents}
+                                options={positions.data?.data?.payload?.map(p => ({ value: p.position_id, label: p.position_name}))}
+                                className="rounded-md shadow"
+                                isRequired={true}
+                                isDisabled={positions.isLoading}
+                                value={position}
+                                onChange={setPosition}
+                                styles={{
+                                    control: (styles, state) => ({
+                                        ...styles,
+                                        borderWidth: '2px',
+                                        borderStyle: 'solid',
+                                        borderColor: state.isFocused ? '#38BDF8' : (errors.position ? '#F87171' : 'white'),
+                                        borderRadius: '0.375rem',
+                                        boxShadow: 'none',
+                                        padding: '0 0.125rem',
+                                        ':hover': {
+                                            borderColor: state.isFocused ? '#38BDF8' : (errors.position ? '#F87171' : 'white'),
+                                        },
+                                    }),
+                                }}
+                            />
+                            <p className="text-red-500 text-xs font-semibold">{errors.position}</p>
                         </div>
                     </div>
                     <div className="md:flex md:space-x-5">

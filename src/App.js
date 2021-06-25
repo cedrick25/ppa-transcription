@@ -18,20 +18,26 @@ import AuthProvider from './contexts/AuthContext';
 import PrivateRoute from './components/auth/PrivateRoute';
 import ScrollToTop from './components/layouts/ScrollToTop';
 
-const Header      = lazy(() => import('./components/layouts/Header'));
-const SideBar     = lazy(() => import('./components/layouts/SideBar'));
-const Navigation  = lazy(() => import('./components/partials/Navigation'));
+const Header        = lazy(() => import('./components/layouts/Header'));
+const SideBar       = lazy(() => import('./components/layouts/SideBar'));
+const Navigation    = lazy(() => import('./components/partials/Navigation')); 
 
-const NotFound    = lazy(() => import('./components/pages/NotFound'));
-const Login       = lazy(() => import('./components/pages/Login'));
-const Meetings    = lazy(() => import('./components/pages/Meetings'));
-const MeetingForm = lazy(() => import('./components/pages/MeetingForm'));
-const Room        = lazy(() => import('./components/pages/Room'));
-const Transcript  = lazy(() => import('./components/pages/Transcript'));
-const Users       = lazy(() => import('./components/pages/Users'));
-const UserForm    = lazy(() => import('./components/pages/UserForm'));
-const Logs        = lazy(() => import('./components/pages/Logs'));
-const Notifications        = lazy(() => import('./components/pages/Notifications'));
+const NotFound      = lazy(() => import('./components/pages/NotFound'));
+const Login         = lazy(() => import('./components/pages/Login'));
+const Meetings      = lazy(() => import('./components/pages/Meetings'));
+const MeetingForm   = lazy(() => import('./components/pages/MeetingForm'));
+const Room          = lazy(() => import('./components/pages/Room'));
+const Transcript    = lazy(() => import('./components/pages/Transcript'));
+const Users         = lazy(() => import('./components/pages/Users'));
+const UserForm      = lazy(() => import('./components/pages/UserForm'));
+const Regions       = lazy(() => import('./components/pages/Regions'));
+const RegionForm    = lazy(() => import('./components/pages/RegionForm'));
+// const Offices       = lazy(() => import('./components/pages/Offices'));
+// const OfficeForm    = lazy(() => import('./components/pages/OfficeForm'));
+// const Positions     = lazy(() => import('./components/pages/Positions'));
+// const PositionForm  = lazy(() => import('./components/pages/PositionForm'));
+const Logs          = lazy(() => import('./components/pages/Logs'));
+const Notifications = lazy(() => import('./components/pages/Notifications'));
 
 function App() {
     // * Dark Mode
@@ -66,6 +72,15 @@ function App() {
         '/users',
         '/users/create',
         '/users/update/:user_id',
+        '/regions',
+        '/regions/create',
+        '/regions/update/:region_id',
+        '/offices',
+        '/offices/create',
+        '/offices/update/:office_id',
+        '/positions',
+        '/positions/create',
+        '/positions/update/:position_id',
         '/notifications',
         '/logs',
     ];
@@ -111,6 +126,15 @@ function App() {
                                                         <PrivateRoute exact path="/users" component={Users} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/create" component={UserForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/update/:user_id" component={UserForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/regions" component={Regions} roles={[1]}/>
+                                                        <PrivateRoute exact path="/regions/create" component={RegionForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/regions/update/:region_id" component={RegionForm} roles={[1]}/>
+                                                        {/* <PrivateRoute exact path="/offices" component={Offices} roles={[1]}/>
+                                                        <PrivateRoute exact path="/offices/create" component={OfficeForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/offices/update/:office_id" component={OfficeForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/positions" component={Positions} roles={[1]}/>
+                                                        <PrivateRoute exact path="/positions/create" component={PositionForm} roles={[1]}/>
+                                                        <PrivateRoute exact path="/positions/update/:position_id" component={PositionForm} roles={[1]}/> */}
                                                         <PrivateRoute exact path="/logs" component={Logs} roles={[1]}/>
                                                     </Switch>
                                                 </main>

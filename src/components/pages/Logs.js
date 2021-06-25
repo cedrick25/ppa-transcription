@@ -26,6 +26,9 @@ const Logs = () => {
         staleTime: 'Infinity'
     });
 
+    const start = offset + 1;
+    const end = offset + response?.data?.payload?.length;
+
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
@@ -97,6 +100,7 @@ const Logs = () => {
                                     </div>
 
                                     <div className="w-full flex justify-end overflow-x-auto md:overflow-visible">
+                                        <div className="text-xs ml-2 mr-auto font-semibold text-gray-700 flex items-center">{response.data.total > 1 && `${start} - ${end} of ${response.data.total} items`}</div>
                                         <ReactPaginate
                                             containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
                                             pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}

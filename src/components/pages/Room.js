@@ -67,6 +67,7 @@ const Room = ({ history }) => {
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         refetchOnWindowFocus: false,
         enabled: typeof meeting_id !== 'undefined',
+        retry: false,
         onSuccess: response => {
             const {
                 user_account_id: host,
@@ -83,6 +84,7 @@ const Room = ({ history }) => {
             setMeetingPassword(meeting_password);
             setIsAuthorized(meeting_password === '');
         },
+        onError: () => history.replace('/meetings'),
     });
 
     const joinMeeting = useMutation(data =>  axios.get(`/Meetings/join/meeting_id/${data.meeting_id}`));
@@ -105,6 +107,9 @@ const Room = ({ history }) => {
     } = useQuery(['statements', offset, query], () => getStatements(offset, query), {
         retry: false,
     });
+
+    const start = offset + 1;
+    const end = offset + response?.data?.payload?.length;
 
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
@@ -268,6 +273,7 @@ const Room = ({ history }) => {
                                                 </div>
 
                                                 <div className="w-full flex justify-end overflow-x-auto md:overflow-visible mt-5">
+                                                    <div className="text-xs ml-2 mr-auto font-semibold text-gray-700 flex items-center">{response.data.total > 1 && `${start} - ${end} of ${response.data.total} items`}</div>
                                                     <ReactPaginate
                                                         containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
                                                         pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}
