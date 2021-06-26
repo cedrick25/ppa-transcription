@@ -57,7 +57,7 @@ const UserForm = ({ history }) => {
                 .find(obj => obj.value === userType)
             );
             setOffice(offices.data?.data?.payload
-                ?.map(obj => ({ value: obj.ID, label: obj.NAME}))
+                ?.map(obj => ({ value: obj.office_id, label: obj.office_name}))
                 .find(obj => obj.value === office)
             );
             setPosition(positions.data?.data?.payload
@@ -248,7 +248,7 @@ const UserForm = ({ history }) => {
                             <Select
                                 isClearable={true}
                                 components={animatedComponents}
-                                options={offices.data?.data?.payload?.map(o => ({ value: o.ID, label: o.NAME}))}
+                                options={offices.data?.data?.payload?.map(o => ({ value: o.office_id, label: o.office_name}))}
                                 className="rounded-md shadow"
                                 isRequired={true}
                                 isDisabled={offices.isLoading}

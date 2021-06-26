@@ -19,7 +19,7 @@ const RegionForm = ({ history }) => {
         enabled: typeof region_id !== 'undefined',
         retry: false,
         onSuccess: response => {
-            const { VALUE_: name } = response.data.payload;
+            const { region_name: name } = response.data.payload;
 
             setName(name);
         },

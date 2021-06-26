@@ -32,8 +32,8 @@ const Users         = lazy(() => import('./components/pages/Users'));
 const UserForm      = lazy(() => import('./components/pages/UserForm'));
 const Regions       = lazy(() => import('./components/pages/Regions'));
 const RegionForm    = lazy(() => import('./components/pages/RegionForm'));
-// const Offices       = lazy(() => import('./components/pages/Offices'));
-// const OfficeForm    = lazy(() => import('./components/pages/OfficeForm'));
+const Offices       = lazy(() => import('./components/pages/Offices'));
+const OfficeForm    = lazy(() => import('./components/pages/OfficeForm'));
 // const Positions     = lazy(() => import('./components/pages/Positions'));
 // const PositionForm  = lazy(() => import('./components/pages/PositionForm'));
 const Logs          = lazy(() => import('./components/pages/Logs'));
@@ -129,10 +129,10 @@ function App() {
                                                         <PrivateRoute exact path="/regions" component={Regions} roles={[1]}/>
                                                         <PrivateRoute exact path="/regions/create" component={RegionForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/regions/update/:region_id" component={RegionForm} roles={[1]}/>
-                                                        {/* <PrivateRoute exact path="/offices" component={Offices} roles={[1]}/>
+                                                        <PrivateRoute exact path="/offices" component={Offices} roles={[1]}/>
                                                         <PrivateRoute exact path="/offices/create" component={OfficeForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/offices/update/:office_id" component={OfficeForm} roles={[1]}/>
-                                                        <PrivateRoute exact path="/positions" component={Positions} roles={[1]}/>
+                                                        {/* <PrivateRoute exact path="/positions" component={Positions} roles={[1]}/>
                                                         <PrivateRoute exact path="/positions/create" component={PositionForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/positions/update/:position_id" component={PositionForm} roles={[1]}/> */}
                                                         <PrivateRoute exact path="/logs" component={Logs} roles={[1]}/>

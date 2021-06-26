@@ -145,26 +145,26 @@ const Regions = () => {
                                             </thead>
                                             <tbody>
                                                 {
-                                                    response.data.payload.map(meeting => {
+                                                    response.data.payload.map(region => {
                                                         const {
-                                                            ID,
-                                                            VALUE_,
-                                                            CREATEDATE,
-                                                        } = meeting;
+                                                            region_id,
+                                                            region_name,
+                                                            created_at,
+                                                        } = region;
 
                                                         return (
-                                                            <tr key={ID} className="">
-                                                                <td className="px-6 py-3 capitalize">{VALUE_}</td>
-                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(CREATEDATE).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                            <tr key={region_id} className="">
+                                                                <td className="px-6 py-3 capitalize">{region_name}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex space-x-3 justify-end items-middle">
-                                                                        <Link to={`/regions/update/${ID}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
+                                                                        <Link to={`/regions/update/${region_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
                                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                                             </svg>
                                                                             <small>Edit</small>
                                                                         </Link>
-                                                                        <button onClick={() => showConfirmation(ID)} className="p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none">
+                                                                        <button onClick={() => showConfirmation(region_id)} className="p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none">
                                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
                                                                                 <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                                                                             </svg>
