@@ -34,8 +34,8 @@ const Regions       = lazy(() => import('./components/pages/Regions'));
 const RegionForm    = lazy(() => import('./components/pages/RegionForm'));
 const Offices       = lazy(() => import('./components/pages/Offices'));
 const OfficeForm    = lazy(() => import('./components/pages/OfficeForm'));
-// const Positions     = lazy(() => import('./components/pages/Positions'));
-// const PositionForm  = lazy(() => import('./components/pages/PositionForm'));
+const Positions     = lazy(() => import('./components/pages/Positions'));
+const PositionForm  = lazy(() => import('./components/pages/PositionForm'));
 const Logs          = lazy(() => import('./components/pages/Logs'));
 const Notifications = lazy(() => import('./components/pages/Notifications'));
 
@@ -98,7 +98,7 @@ function App() {
 
                                 <PrivateRoute exact path={privateRoutes}
                                     component={props => (
-                                        <div className="flex h-screen bg-gray-100">
+                                        <div className="flex h-screen bg-gray-100 overflow-x-hidden">
                                             <SideBar title={
                                                 <Link to="/meetings">
                                                     <img src={logo} alt="Logo" className="inline-block mr-3" width="36" height="32" />
@@ -108,7 +108,7 @@ function App() {
                                                 <Navigation/>
                                             </SideBar>
 
-                                            <div className="flex flex-col flex-1 w-full">
+                                            <div className="flex flex-col flex-1 overflow-x-hidden w-full">
                                                 {/* Header */}
                                                 <Header {...props} fixed={true} title={title}>
                                                     <Navigation/>
@@ -132,9 +132,9 @@ function App() {
                                                         <PrivateRoute exact path="/offices" component={Offices} roles={[1]}/>
                                                         <PrivateRoute exact path="/offices/create" component={OfficeForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/offices/update/:office_id" component={OfficeForm} roles={[1]}/>
-                                                        {/* <PrivateRoute exact path="/positions" component={Positions} roles={[1]}/>
+                                                        <PrivateRoute exact path="/positions" component={Positions} roles={[1]}/>
                                                         <PrivateRoute exact path="/positions/create" component={PositionForm} roles={[1]}/>
-                                                        <PrivateRoute exact path="/positions/update/:position_id" component={PositionForm} roles={[1]}/> */}
+                                                        <PrivateRoute exact path="/positions/update/:position_id" component={PositionForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/logs" component={Logs} roles={[1]}/>
                                                     </Switch>
                                                 </main>

@@ -59,19 +59,21 @@ const Users = () => {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Name', 'Email', 'Account Type', 'Date Created', '']} rowCount={limit} />
+                    ? <TableLoader headers={['Name', 'Email', 'Type', 'Position', 'Office', 'Date Created', '']} rowCount={limit} />
                     : isError
                         ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         : response.data.payload.length > 0
                             ? (
                                 <>
                                     <div className="w-full overflow-y-hidden overflow-x-auto mb-5 pb-5">
-                                        <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm mb-2">
+                                        <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm">
                                             <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase">
                                                 <tr>
                                                     <th className="px-6 py-3 font-semibold w-72">Name</th>
                                                     <th className="px-6 py-3 font-semibold">Email</th>
-                                                    <th className="px-6 py-3 font-semibold">Account Type</th>
+                                                    <th className="px-6 py-3 font-semibold">Type</th>
+                                                    <th className="px-6 py-3 font-semibold">Position</th>
+                                                    <th className="px-6 py-3 font-semibold">Office</th>
                                                     <th className="px-6 py-3 font-semibold w-72">Date Created</th>
                                                     <th className="px-6 py-3 font-semibold"></th>
                                                 </tr>
@@ -85,14 +87,18 @@ const Users = () => {
                                                             last_name,
                                                             email_address,
                                                             user_type_description,
+                                                            position_name,
+                                                            office_name,
                                                             created_at,
                                                         } = meeting;
 
                                                         return (
                                                             <tr key={user_account_id} className="">
-                                                                <td className="px-6 py-3 capitalize">{`${first_name} ${last_name}`}</td>
-                                                                <td className="px-6 py-3">{email_address}</td>
-                                                                <td className="px-6 py-3">{user_type_description}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{`${first_name} ${last_name}`}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{email_address}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{user_type_description}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{position_name}</td>
+                                                                <td className="px-6 py-3 whitespace-nowrap">{office_name}</td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex justify-end items-middle">

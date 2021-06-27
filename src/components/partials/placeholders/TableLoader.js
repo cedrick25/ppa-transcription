@@ -2,7 +2,7 @@ const TableLoader = ({
     headers  = ['Name', 'Actions'], 
     rowCount = 10
 }) => 
-    <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm mb-2">
+    <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm">
         <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-200 uppercase">
             <tr>
                 {

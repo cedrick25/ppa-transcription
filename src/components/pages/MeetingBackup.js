@@ -161,7 +161,7 @@ const Meetings = ({ history }) => {
                             ? (
                                 <>
                                     <div className="w-full overflow-y-hidden overflow-x-auto mb-5 pb-5">
-                                        <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm mb-2">
+                                        <table className="text-gray-600 w-full text-left bg-white shadow rounded-md text-sm">
                                             <thead className="bg-cool-gray-50 border-b border-gray-100 text-gray-500 uppercase">
                                                 <tr>
                                                     <th className="px-6 py-3 font-semibold w-72">Name</th>

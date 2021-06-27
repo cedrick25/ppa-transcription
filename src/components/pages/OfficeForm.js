@@ -117,7 +117,7 @@ const OfficeForm = ({ history }) => {
                                 'border-red-400 outline-none shadow-none': errors.name
                             })}
                             {...bindName}
-                            placeholder="Office 8"
+                            placeholder="Head Office"
                             autoComplete="off"
                             autoCapitalize="off"
                             required
