@@ -17,6 +17,8 @@ const UserForm = ({ history }) => {
 
     const animatedComponents = makeAnimated();
 
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
+
     const { value: firstName, bind: bindFirstName, setValue: setFirstName, reset: resetFirstName } = useInput('');
     const { value: middleName, bind: bindMiddleName, setValue: setMiddleName, reset: resetMiddleName } = useInput('');
     const { value: lastName, bind: bindLastName, setValue: setLastName, reset: resetLastName } = useInput('');
@@ -53,15 +55,15 @@ const UserForm = ({ history }) => {
             setLastName(lastName);
             setContactNumber(contactNumber);
             setUserType(userTypes.data?.data?.payload
-                ?.map(obj => ({ value: obj.user_type_id, label: obj.user_type_description}))
+                ?.map(obj => ({ value: obj.user_type_id, label: obj.user_type_description }))
                 .find(obj => obj.value === userType)
             );
             setOffice(offices.data?.data?.payload
-                ?.map(obj => ({ value: obj.office_id, label: obj.office_name}))
+                ?.map(obj => ({ value: obj.office_id, label: obj.office_name }))
                 .find(obj => obj.value === office)
             );
             setPosition(positions.data?.data?.payload
-                ?.map(obj => ({ value: obj.position_id, label: obj.position_name}))
+                ?.map(obj => ({ value: obj.position_id, label: obj.position_name }))
                 .find(obj => obj.value === position)
             );
         },
@@ -80,15 +82,18 @@ const UserForm = ({ history }) => {
             contact_number: contactNumber,
             field_office_id: office.value,
             position_id: position.value,
+            password,
+            password_confirmation: passwordConfirmation,
         };
+
+        if (operation === 'Update' && !isChangingPassword) {
+            delete fields.password;
+            delete fields.password_confirmation;
+        }
 
         // Send request to API
         validateForm(() => !user_id
-            ? insertUser.mutate({
-                password,
-                password_confirmation: passwordConfirmation,
-                ...fields
-            })
+            ? insertUser.mutate({...fields})
             : updateUser.mutate({
                 user_account_id: user_id,
                 ...fields
@@ -121,7 +126,7 @@ const UserForm = ({ history }) => {
             );
         },
     });
-    
+
     const updateUser = useMutation(userData => axios.post('/User_accounts/update', userData), {
         onSuccess: () => {
             setStatus('Success');
@@ -147,8 +152,8 @@ const UserForm = ({ history }) => {
         if (!userType) validationErrors.userType = 'User Type is required';
         if (!emailAddress) validationErrors.emailAddress = 'Email Address is required';
         // if (!contactNumber) validationErrors.contactNumber = 'Contact Number is required';
-        if (!user_id && !password) validationErrors.password = 'Password is required';
-        if (!user_id && !passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required';
+        if ((isChangingPassword || !user_id) && !password) validationErrors.password = 'Password is required';
+        if ((isChangingPassword || !user_id) && !passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required';
         if (!office) validationErrors.office = 'Office is required';
         if (!position) validationErrors.position = 'Position is required';
 
@@ -218,7 +223,7 @@ const UserForm = ({ history }) => {
                             <Select
                                 isClearable={true}
                                 components={animatedComponents}
-                                options={userTypes.data?.data?.payload?.map(ut => ({ value: ut.user_type_id, label: ut.user_type_description}))}
+                                options={userTypes.data?.data?.payload?.map(ut => ({ value: ut.user_type_id, label: ut.user_type_description }))}
                                 className="rounded-md shadow"
                                 isRequired={true}
                                 isDisabled={userTypes.isLoading}
@@ -248,7 +253,7 @@ const UserForm = ({ history }) => {
                             <Select
                                 isClearable={true}
                                 components={animatedComponents}
-                                options={offices.data?.data?.payload?.map(o => ({ value: o.office_id, label: o.office_name}))}
+                                options={offices.data?.data?.payload?.map(o => ({ value: o.office_id, label: o.office_name }))}
                                 className="rounded-md shadow"
                                 isRequired={true}
                                 isDisabled={offices.isLoading}
@@ -276,7 +281,7 @@ const UserForm = ({ history }) => {
                             <Select
                                 isClearable={true}
                                 components={animatedComponents}
-                                options={positions.data?.data?.payload?.map(p => ({ value: p.position_id, label: p.position_name}))}
+                                options={positions.data?.data?.payload?.map(p => ({ value: p.position_id, label: p.position_name }))}
                                 className="rounded-md shadow"
                                 isRequired={true}
                                 isDisabled={positions.isLoading}
@@ -332,41 +337,51 @@ const UserForm = ({ history }) => {
                             <p className="text-red-500 text-xs font-semibold">{errors.contactNumber}</p>
                         </div>
                     </div>
+
+                    <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
+                            <input type="password"
+                                name="password"
+                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none disabled:bg-gray-200 disabled:cursor-not-allowed', {
+                                    'border-red-400 outline-none shadow-none': errors.password,
+                                    'border-gray-200 cursor-not-allowed': operation === 'Update' && !isChangingPassword,
+                                })}
+                                {...bindPassword}
+                                placeholder="***************"
+                                autoComplete="off"
+                                autoCapitalize="off"
+                                required
+                                disabled={operation ==='Update' && !isChangingPassword}
+                            />
+                            <p className="text-red-500 text-xs font-semibold">{errors.password}</p>
+                        </div>
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Re-type Password</label>
+                            <input type="password"
+                                name="password_confirmation"
+                                className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none disabled:bg-gray-200 disabled:cursor-not-allowed', {
+                                    'border-red-400 outline-none shadow-none': errors.passwordConfirmation,
+                                    'border-gray-200 cursor-not-allowed': operation ==='Update' && !isChangingPassword,
+                                })}
+                                {...bindPasswordConfirmation}
+                                placeholder="***************"
+                                autoComplete="off"
+                                autoCapitalize="off"
+                                required
+                                disabled={operation ==='Update' && !isChangingPassword}
+                            />
+                            <p className="text-red-500 text-xs font-semibold">{errors.passwordConfirmation}</p>
+
+                        </div>
+                    </div>
+
                     {
-                        !user_id
-                            ? <div className="md:flex md:space-x-5">
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
-                                    <input type="password"
-                                        name="password"
-                                        className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                            'border-red-400 outline-none shadow-none': errors.password
-                                        })}
-                                        {...bindPassword}
-                                        placeholder="***************"
-                                        autoComplete="off"
-                                        autoCapitalize="off"
-                                        required
-                                    />
-                                    <p className="text-red-500 text-xs font-semibold">{errors.password}</p>
-                                </div>
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Re-type Password</label>
-                                    <input type="password"
-                                        name="password_confirmation"
-                                        className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
-                                            'border-red-400 outline-none shadow-none': errors.passwordConfirmation
-                                        })}
-                                        {...bindPasswordConfirmation}
-                                        placeholder="***************"
-                                        autoComplete="off"
-                                        autoCapitalize="off"
-                                        required
-                                    />
-                                    <p className="text-red-500 text-xs font-semibold">{errors.passwordConfirmation}</p>
-                                </div>
-                            </div>
-                            : ''
+                        operation === 'Update' && (
+                            !isChangingPassword
+                                ? <button type="button" onClick={() => setIsChangingPassword(true)} className="text-blue-500 hover:text-blue-400 text-xs font-semibold text-right focus:outline-none">Change Password</button>
+                                : <button type="button" onClick={() => setIsChangingPassword(false)} className="text-red-500 hover:text-red-400 text-xs font-semibold text-right focus:outline-none">Cancel</button>
+                        )
                     }
 
                     <div className="md:flex md:space-x-5 justify-end">
