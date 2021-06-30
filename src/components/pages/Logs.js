@@ -5,14 +5,19 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import SearchBox from '../partials/SearchBox';
 // import Alert from '../partials/Alert';
-// import Modal from '../partials/Modal';
+import Modal from '../partials/Modal';
 import TableLoader from '../partials/placeholders/TableLoader';
 import DownloadIcon from '../partials/icons/Download';
+import { CSVLink } from 'react-csv';
 
 const Logs = () => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [data, setData] = useState([]);
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const getLogs = (offset, query) => axios.get(`/User_logs/get/limit/${limit}/offset/${offset}/like/${query}`);
 
@@ -32,28 +37,41 @@ const Logs = () => {
     const handlePageClick = data => setOffset(Math.ceil(data.selected * limit));
 
     const handleSearchInput = (e, callback) => {
-        // // Do not accept spaces
-        // if (e.currentTarget.value.includes(' '))
-        //     e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '');
-
         callback(e.target.value);
         setOffset(0);
     };
+
+    const exportLogs = (start, end) => axios.get(`/User_logs/get/start/${start}/end/${end}`);
+
+    useQuery(['export', startDate, endDate], () => exportLogs(startDate, endDate), {
+        retry: false,
+        onSuccess: response => {
+            setData(response?.data?.payload?.map(row => ({
+                'Date and Time': row.created_at,
+                'Name'         : row.first_name + ' ' + row.last_name,
+                'Activity'     : row.user_log_description,
+            })));
+        },
+        onError: () => {
+            setData([])
+            console.log(data)
+        },
+    });
 
     return (
         <div>
             <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">Logs</h1>
             <div className="flex justify-between py-5">
                 <div className="w-full md:w-4/12 xl:w-3/12 text-sm">
-                <SearchBox
+                    <SearchBox
                         value={query}
                         onChange={e => handleSearchInput(e, setQuery)}
                         placeholder="Search Logs"
                     />
                 </div>
 
-                <button type="button" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded cursor-not-allowed flex items-center disabled:opacity-50" disabled>
-                    <DownloadIcon className="h-5 w-5 mr-2"/>
+                <button type="button" onClick={() => setIsModalVisible(true)} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded flex items-center">
+                    <DownloadIcon className="h-5 w-5 mr-2" />
                     Download
                 </button>
             </div>
@@ -134,6 +152,39 @@ const Logs = () => {
                             )
                             : <div>No results found.</div>
             }
+
+            {/* Export Logs Modal */}
+            <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="Download Logs">
+                <div className="flex flex-col w-full pt-3">
+                    <label className="font-semibold text-gray-700 text-sm my-2">Filter by Date Range</label>
+                    <div className="flex space-x-5">
+                        <div className="w-full md:w-1/2">
+                            <input type="date" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring" name="start_date" id="start_date" value={startDate} onChange={e => setStartDate(e.target.value)} required />
+                            <label htmlFor="start_date" className="font-semibold text-gray-500 text-xs mt-1 ml-1">Start Date</label>
+                        </div>
+                        <div className="w-full md:w-1/2">
+                            <input type="date" className="text-sm text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring" name="end_date" min={startDate} id="end_date" value={endDate} onChange={e => setEndDate(e.target.value)} required />
+                            <label htmlFor="end_date" className="font-semibold text-gray-500 text-xs mt-1 ml-1">End Date</label>
+                        </div>
+                    </div>
+                    <div className="mt-5 flex justify-evenly">
+                        <button type="reset" className="px-4 py-2 font-medium text-white bg-gray-400 focus:outline-none rounded hover:bg-gray-500 text-sm" onClick={() => { setStartDate(''); setEndDate(''); }}>Reset Filter</button>
+                        {
+                            data.length > 0
+                            ? <CSVLink 
+                                data={data} 
+                                filename={"activity-logs.csv"}
+                                className="px-4 py-2 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 text-sm"
+                                
+                            >
+                                Download Logs
+                            </CSVLink>
+                            : <button type="button" className="px-4 py-2 font-medium text-white bg-light-blue-500 opacity-50 cursor-not-allowed focus:outline-none rounded text-sm" disabled>No results found</button>
+                        }
+                        
+                    </div>
+                </div>
+            </Modal>
         </div >
     );
 };
