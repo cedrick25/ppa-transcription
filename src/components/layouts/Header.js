@@ -73,10 +73,12 @@ const Header = ({ title, children }) => {
                                     <p className="text-sm leading-5">Signed in as</p>
                                     <p className="text-sm font-medium leading-5 text-gray-900 truncate">{email}</p>
                                 </div>
-                                <div className="py-1">
-                                    {/* <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer" role="menuitem" >Account settings</span> */}
-                                    <span role="menuitem" tabIndex="-1" className="flex justify-between w-full px-4 py-2 text-sm leading-5 text-left text-gray-700 cursor-not-allowed opacity-50" aria-disabled="true">Account settings</span>
-                                </div>
+                                {/* 
+                                    <div className="py-1">
+                                        <Link to="/account-settings" tabIndex="-1" className="flex justify-between w-full px-4 py-2 text-sm leading-5 text-left text-gray-700 cursor-not-allowed opacity-50" aria-disabled="true">Account settings</Link>
+                                        <Link to="/account-settings" tabIndex="-1" className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer hover:bg-cool-gray-50" role="menuitem">Account settings</Link>
+                                    </div>
+                                 */}
                                 <div className="py-1">
                                     <span className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer hover:bg-cool-gray-50" role="menuitem" onClick={() => logOutUser(dispatch)}>Sign out</span>
                                 </div>

@@ -18,26 +18,29 @@ import AuthProvider from './contexts/AuthContext';
 import PrivateRoute from './components/auth/PrivateRoute';
 import ScrollToTop from './components/layouts/ScrollToTop';
 
-const Header        = lazy(() => import('./components/layouts/Header'));
-const SideBar       = lazy(() => import('./components/layouts/SideBar'));
-const Navigation    = lazy(() => import('./components/partials/Navigation')); 
+const Header          = lazy(() => import('./components/layouts/Header'));
+const SideBar         = lazy(() => import('./components/layouts/SideBar'));
+const Navigation      = lazy(() => import('./components/partials/Navigation')); 
 
-const NotFound      = lazy(() => import('./components/pages/NotFound'));
-const Login         = lazy(() => import('./components/pages/Login'));
-const Meetings      = lazy(() => import('./components/pages/Meetings'));
-const MeetingForm   = lazy(() => import('./components/pages/MeetingForm'));
-const Room          = lazy(() => import('./components/pages/Room'));
-const Transcript    = lazy(() => import('./components/pages/Transcript'));
-const Users         = lazy(() => import('./components/pages/Users'));
-const UserForm      = lazy(() => import('./components/pages/UserForm'));
-const Regions       = lazy(() => import('./components/pages/Regions'));
-const RegionForm    = lazy(() => import('./components/pages/RegionForm'));
-const Offices       = lazy(() => import('./components/pages/Offices'));
-const OfficeForm    = lazy(() => import('./components/pages/OfficeForm'));
-const Positions     = lazy(() => import('./components/pages/Positions'));
-const PositionForm  = lazy(() => import('./components/pages/PositionForm'));
-const Logs          = lazy(() => import('./components/pages/Logs'));
-const Notifications = lazy(() => import('./components/pages/Notifications'));
+const NotFound        = lazy(() => import('./components/pages/NotFound'));
+const Login           = lazy(() => import('./components/pages/Login'));
+const AccountSettings = lazy(() => import('./components/pages/AccountSettings'));
+const ChangePassword  = lazy(() => import('./components/pages/ChangePassword'));
+const UpdateProfile   = lazy(() => import('./components/pages/UpdateProfile'));
+const Meetings        = lazy(() => import('./components/pages/Meetings'));
+const MeetingForm     = lazy(() => import('./components/pages/MeetingForm'));
+const Room            = lazy(() => import('./components/pages/Room'));
+const Transcript      = lazy(() => import('./components/pages/Transcript'));
+const Users           = lazy(() => import('./components/pages/Users'));
+const UserForm        = lazy(() => import('./components/pages/UserForm'));
+const Regions         = lazy(() => import('./components/pages/Regions'));
+const RegionForm      = lazy(() => import('./components/pages/RegionForm'));
+const Offices         = lazy(() => import('./components/pages/Offices'));
+const OfficeForm      = lazy(() => import('./components/pages/OfficeForm'));
+const Positions       = lazy(() => import('./components/pages/Positions'));
+const PositionForm    = lazy(() => import('./components/pages/PositionForm'));
+const Logs            = lazy(() => import('./components/pages/Logs'));
+const Notifications   = lazy(() => import('./components/pages/Notifications'));
 
 function App() {
     // * Dark Mode
@@ -64,6 +67,9 @@ function App() {
 
     const title = <span className="text-lg font-semibold tracking-wider text-black uppercase">Transcription</span>;
     const privateRoutes = [
+        '/account-settings',
+        '/account-settings/update-profile',
+        '/account-settings/change-password',
         '/meetings',
         '/meetings/create',
         '/meetings/update/:meeting_id',
@@ -117,6 +123,9 @@ function App() {
                                                 {/* Body */}
                                                 <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
                                                     <Switch>
+                                                        <PrivateRoute exact path="/account-settings" component={AccountSettings}/>
+                                                        <PrivateRoute exact path="/account-settings/update-profile" component={UpdateProfile}/>
+                                                        <PrivateRoute exact path="/account-settings/change-password" component={ChangePassword}/>
                                                         <PrivateRoute exact path="/notifications" component={Notifications}/>
                                                         <PrivateRoute exact path="/meetings" component={Meetings}/>
                                                         <PrivateRoute exact path="/meetings/create" component={MeetingForm}/>
