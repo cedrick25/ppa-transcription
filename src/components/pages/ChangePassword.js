@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { useInput } from '../../hooks/input-hook';
-import { useQuery, useMutation } from 'react-query';
+import { useMutation } from 'react-query';
 import axios from 'axios';
 import classnames from 'classnames';
 import Alert from '../partials/Alert';
 
-const ChangePassword = ({ history }) => {
+const ChangePassword = () => {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    const { value: oldPassword, bind: bindOldPassword, setValue: setOldPassword } = useInput('');
-    const { value: newPassword, bind: bindNewPassword, setValue: setNewPassword } = useInput('');
-    const { value: passwordConfirmation, bind: bindPasswordConfirmation, setValue: setPasswordConfirmation } = useInput('');
+    const { value: oldPassword, bind: bindOldPassword } = useInput('');
+    const { value: newPassword, bind: bindNewPassword } = useInput('');
+    const { value: passwordConfirmation, bind: bindPasswordConfirmation } = useInput('');
 
     const onFormSubmit = e => {
         e.preventDefault();

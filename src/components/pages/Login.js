@@ -11,6 +11,7 @@ import setAuthToken from '../../utils/setAuthToken';
 import Alert from '../partials/Alert';
 
 import logo from '../../assets/images/logo.png';
+import bg from '../../assets/images/login-bg.jpg';
 
 const Login = ({ history }) => {
     const [email, setEmail] = useState();
@@ -23,9 +24,9 @@ const Login = ({ history }) => {
         e.preventDefault();
 
         // Send request to API
-        validateForm(() => signIn.mutate({ 
-            email_address: email, 
-            password 
+        validateForm(() => signIn.mutate({
+            email_address: email,
+            password
         }));
     };
 
@@ -40,11 +41,11 @@ const Login = ({ history }) => {
     const signIn = useMutation(userCredentials => axios.post('/User_accounts/login', userCredentials), {
         onSuccess: (response) => {
             const { token, email } = response.data.payload;
-            const { 
-                user_account_id: id, 
+            const {
+                user_account_id: id,
                 user_type_id: user_type,
-                first_name, 
-                last_name, 
+                first_name,
+                last_name,
             } = jwt_decode(token);
 
             setAuthToken(token);
@@ -81,19 +82,32 @@ const Login = ({ history }) => {
     return (
         auth.user
             ? <Redirect to='/meetings' />
-            : <main className="min-h-screen bg-gray-100 flex flex-col justify-center py-5">
-                <div className="w-11/12 sm:w-120 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
-                    <img src={logo} alt="Logo" className="w-24 h-24 my-auto"/>
-                    <div className="flex-grow flex flex-col justify-center pl-5">
-                        <h1 className="text-sm text-black font-semibold uppercase">Parole and Probation Administration</h1>
-                        <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
+            : <>
+                <header className="z-50 py-4 bg-white shadow-sm fixed w-full">
+                    <div className="container px-0 xl:px-28">
+                        <div className="flex flex-nowrap px-4 md:px-5 items-center">
+                            <img src={logo} alt="Logo" className="w-16 h-16 my-auto" />
+                            <div className="flex flex-col justify-center pl-5">
+                                <h1 className="text-xs text-black font-semibold uppercase">Republic of the Philippines</h1>
+                                <h1 className="text-xs text-black font-semibold uppercase">Department of Justice</h1>
+                                <h1 className="text-md text-black font-semibold uppercase">Parole and Probation Administration</h1>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div className="w-11/12 sm:w-120 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
-                    <div className="pt-5 px-14 pb-14 w-full">
-                        {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
+                </header>
+                <main className="min-h-screen bg-gray-100 flex flex-col justify-center py-5 bg-cover bg-no-repeat bg-center pt-20" style={{ backgroundImage: `url(${bg})` }}>
+                {/* <main className="min-h-screen flex flex-col justify-center py-5 bg-gradient-to-r from-blue-400 via-light-blue-300 to-light-blue-200 pt-20"> */}
+                    <div className="w-11/12 sm:w-120 mx-auto bg-warm-gray-300 shadow-md rounded-t-md px-7 py-5 flex">
+                        <div className="flex-grow flex flex-col justify-center text-center">
+                            <h1 className="text-xl text-black font-semibold uppercase">Report Collaboration</h1>
+                            <h1 className="text-xl text-black font-semibold uppercase">Transcription System</h1>
+                        </div>
+                    </div>
+                    <div className="w-11/12 sm:w-120 mx-auto bg-white shadow-lg rounded-b-md flex flex-row justify-center items-center">
+                        <div className="pt-5 px-14 pb-14 w-full">
+                            {(errors.length > 0) && <Alert type="error" title="Error" className="mt-5 rounded-md" showIcon={false}>{errors.map(err => <p className="mb-1" key={err}>{err.charAt(0).toUpperCase() + err.slice(1)}</p>)}</Alert>}
 
-                        <form className="mt-5 text-left" onSubmit={onFormSubmit}>
+                            <form className="mt-5 text-left" onSubmit={onFormSubmit}>
                                 <label htmlFor="email" className="text-sm">Email</label>
                                 <input type="email"
                                     className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
@@ -106,27 +120,28 @@ const Login = ({ history }) => {
                                     required
                                 />
 
-                            <div className="relative mt-5">
-                                <label htmlFor="password" className="text-sm">Password</label>
-                                <input type="password"
-                                    className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
-                                    id="password"
-                                    name="password"
-                                    placeholder="***************"
-                                    autoComplete="off"
-                                    autoCapitalize="off"
-                                    onChange={e => onChange(e, setPassword)}
-                                    required
-                                />
-                            </div>
+                                <div className="relative mt-5">
+                                    <label htmlFor="password" className="text-sm">Password</label>
+                                    <input type="password"
+                                        className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
+                                        id="password"
+                                        name="password"
+                                        placeholder="***************"
+                                        autoComplete="off"
+                                        autoCapitalize="off"
+                                        onChange={e => onChange(e, setPassword)}
+                                        required
+                                    />
+                                </div>
 
-                            <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">
-                                {!signIn.isLoading ? 'Log in' : 'Loading...'}
-                            </button>
-                        </form>
+                                <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">
+                                    {!signIn.isLoading ? 'Log in' : 'Loading...'}
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </>
     );
 };
 

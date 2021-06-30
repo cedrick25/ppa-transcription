@@ -172,7 +172,7 @@ const Users = () => {
                                                                 <td className="px-6 py-3 whitespace-nowrap">{office_name}</td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">
-                                                                    <div className="flex justify-end items-middle">
+                                                                    <div className="flex space-x-3 justify-end items-middle">
                                                                         <Link to={`/users/update/${user_account_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
                                                                             <PencilAltIcon className="h-4 w-4 mr-1"/>
                                                                             <small>Edit</small>

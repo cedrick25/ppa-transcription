@@ -5,15 +5,20 @@ import { AuthContext } from '../../contexts/AuthContext';
 import ReactPaginate from 'react-paginate';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import Dropdown from '../partials/Dropdown';
+import classnames from 'classnames';
 import SearchBox from '../partials/SearchBox';
 import TableLoader from '../partials/placeholders/TableLoader';
 import PlusIcon from '../partials/icons/Plus';
+// import LoginIcon from '../partials/icons/Login';
+import PencilAltIcon from '../partials/icons/PencilAlt';
+import CloseIcon from '../partials/icons/Close';
+import TrashIcon from '../partials/icons/Trash';
 
 const Meetings = () => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
+    const [showClosed, setShowClosed] = useState(false);
 
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
@@ -53,11 +58,23 @@ const Meetings = () => {
                 </div>
 
                 <Link to="/meetings/create" className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
-                    <PlusIcon className="h-5 w-5 mr-2"/>
+                    <PlusIcon className="h-5 w-5 mr-2" />
                     New Meeting
                 </Link>
             </div>
 
+            <div className="flex">
+                <div className="bg-white flex shadow rounded mb-1">
+                    <button onClick={() => { setOffset(0); setShowClosed(false); }} className={classnames('text-gray-500 text-xs font-semibold px-4 py-3 flex space-x-1 border-b-2 border-white transition-all duration-100 ease-in', { 'text-light-blue-400 border-light-blue-400': !showClosed })}>
+                        <div>Open</div>
+                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': !showClosed })}>99</div>
+                    </button>
+                    <button onClick={() => { setOffset(0); setShowClosed(true); }} className={classnames('text-gray-500 text-xs font-semibold px-4 py-3 flex space-x-1 border-b-2 border-white transition-all duration-100 ease-in', { 'text-light-blue-400 border-light-blue-400': showClosed })}>
+                        <div>Closed</div>
+                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': showClosed })}>9</div>
+                    </button>
+                </div>
+            </div>
             {
                 isLoading
                     ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', 'Actions']} rowCount={limit} />
@@ -74,7 +91,7 @@ const Meetings = () => {
                                                     <th className="px-6 py-3 font-semibold">Date</th>
                                                     <th className="px-6 py-3 font-semibold">Schedule</th>
                                                     <th className="px-6 py-3 font-semibold w-72">Host</th>
-                                                    <th className="px-6 py-3 font-semibold">Actions</th>
+                                                    <th className="px-6 py-3 font-semibold"></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -93,28 +110,41 @@ const Meetings = () => {
 
                                                         return (
                                                             <tr key={meeting_id} className="">
-                                                                <td className="px-6 py-3">{meeting_name}</td>
+                                                                <td className="px-6 py-3">
+                                                                    <Link to={`/meetings/${meeting_id}`} className="font-semibold text-light-blue-400 hover:text-light-blue-500 cursor-pointer">{meeting_name}</Link>
+                                                                </td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(schedule_date).format('MMM DD, YYYY')}`}</td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(schedule_date + ' ' + schedule_start).format('h:mm A')} - ${dayjs(schedule_date + ' ' + schedule_end).format('h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">{`${first_name} ${last_name}`}</td>
                                                                 <td className="px-6 py-3">
-                                                                    <div className="flex justify-between items-middle">
-                                                                        <Link to={`meetings/${meeting_id}`} className="px-4 py-1 font-medium text-white bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600">Join</Link>
-                                                                    
+                                                                    <div className="flex space-x-3 justify-end items-middle">
+                                                                        {/* <Link to={`/meetings/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
+                                                                            <LoginIcon className="h-4 w-4 mr-1" />
+                                                                            <small>Join</small>
+                                                                        </Link> */}
                                                                         {
                                                                             // Show Dropdown if User is Meeting Host or has Admin Role
                                                                             (auth.user.id === user_account_id.toString() || isAdmin)
-                                                                            && <Dropdown
-                                                                                title={<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                                                                </svg>}
-                                                                                dropdownClassName="-mt-7 right-7"
-                                                                            >
-                                                                                <div className="py-1">
-                                                                                    <Link to={`/meetings/update/${meeting_id}`} className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none">Edit</Link>
-                                                                                    <Link to={`/meetings/${meeting_id}/transcript`} className="text-gray-700 flex justify-between w-full px-4 py-1 text-sm leading-5 cursor-pointer hover:bg-cool-gray-50 focus:outline-none" >Transcript</Link>
-                                                                                </div>
-                                                                            </Dropdown>
+                                                                            && <>
+                                                                                <Link to={`/meetings/update/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
+                                                                                    <PencilAltIcon className="h-4 w-4 mr-1" />
+                                                                                    <small>Edit</small>
+                                                                                </Link>
+                                                                                <button
+                                                                                    // onClick={() => showConfirmation(user_account_id)} 
+                                                                                    className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none"
+                                                                                >
+                                                                                    <CloseIcon className="h-4 w-4 mr-1" />
+                                                                                    <small>Close</small>
+                                                                                </button>
+                                                                                <button
+                                                                                    // onClick={() => showConfirmation(user_account_id)} 
+                                                                                    className="p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none"
+                                                                                >
+                                                                                    <TrashIcon className="h-4 w-4 mr-1" />
+                                                                                    <small>Delete</small>
+                                                                                </button>
+                                                                            </>
                                                                         }
 
                                                                     </div>

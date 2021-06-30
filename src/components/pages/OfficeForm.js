@@ -41,7 +41,7 @@ const OfficeForm = ({ history }) => {
 
         const fields = {
             NAME: name,
-            REGION: region.value,
+            REGION: region && region.value,
         };
 
         // Send request to API
@@ -94,6 +94,7 @@ const OfficeForm = ({ history }) => {
         const validationErrors = {};
 
         if (!name) validationErrors.name = 'Name is required';
+        if (!region) validationErrors.region = 'Region is required';
 
         setErrors(validationErrors);
 

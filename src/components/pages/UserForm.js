@@ -80,8 +80,8 @@ const UserForm = ({ history }) => {
             middle_name: middleName,
             last_name: lastName,
             contact_number: contactNumber,
-            field_office_id: office.value,
-            position_id: position.value,
+            field_office_id: office && office.value,
+            position_id: position && position.value,
             password,
             password_confirmation: passwordConfirmation,
         };

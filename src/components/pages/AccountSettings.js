@@ -51,7 +51,7 @@ const AccountSettings = ({ history }) => {
     return (
         <div>
             <h1 className="text-gray-700 text-xl font-bold uppercase mb-5">Account Settings</h1>
-            <div className="w-full md:w-9/12 lg:w-7/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow rounded-md mr-5 mb-5 flex flex-col">
+            <div className="w-full md:w-9/12 lg:w-7/12 h-full overflow-x-hidden overflow-y-auto bg-white shadow rounded-md mt-10 flex flex-col">
                 <div className="p-5">
                     {
                         profile.isLoading
