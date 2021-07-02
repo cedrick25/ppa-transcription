@@ -257,7 +257,7 @@ const Meetings = ({ history }) => {
                                     </div>
                                 </>
                             )
-                            : <div>No results found.</div>
+                            : <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
             }
 
             {/* Create / Update Meeting Modal */}

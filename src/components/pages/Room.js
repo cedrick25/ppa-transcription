@@ -23,6 +23,7 @@ const Room = ({ history }) => {
     const [meetingDetails, setMeetingDetails] = useState('');
     const [meetingPassword, setMeetingPassword] = useState('');
     const { value: password, bind: bindPassword } = useInput('');
+    const [isClosed, setIsClosed] = useState(false);
 
     const limit = 10;
     const [offset, setOffset] = useState(0);
@@ -61,7 +62,7 @@ const Room = ({ history }) => {
             console.log('stop listening')
             SpeechRecognition.stopListening();
         };
-         // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [finalTranscript]);
 
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
@@ -76,26 +77,31 @@ const Room = ({ history }) => {
                 schedule_date,
                 schedule_start,
                 schedule_end,
+                closed_at,
             } = response.data.payload;
 
             setHost(host);
             setMeetingName(meeting_name);
             setMeetingDetails(`${dayjs(schedule_date).format('MMM DD, YYYY')} ${dayjs(schedule_date + ' ' + schedule_start).format('h:mm A')} - ${dayjs(schedule_date + ' ' + schedule_end).format('h:mm A')}`);
             setMeetingPassword(meeting_password);
+            setIsClosed(closed_at ? true : false);
             setIsAuthorized(meeting_password === '');
         },
         onError: () => history.replace('/meetings'),
     });
 
-    const joinMeeting = useMutation(data =>  axios.get(`/Meetings/join/meeting_id/${data.meeting_id}`));
+    const joinMeeting = useMutation(data => axios.get(`/Meetings/join/meeting_id/${data.meeting_id}`));
 
     useEffect(() => {
-        if (isAuthorized) joinMeeting.mutate({ meeting_id });
+        if (!isClosed && isAuthorized) joinMeeting.mutate({ meeting_id });
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isAuthorized, meeting_id]);
 
-    const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`));
+    const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`), { 
+        retry: false,
+        refetchInterval: 1000 
+    });
 
     const getStatements = (offset, query) => axios.get(`/Meetings/statements/meeting_id/${meeting_id}/limit/${limit}/offset/${offset}/like/${query}`);
 
@@ -106,6 +112,7 @@ const Room = ({ history }) => {
         refetch,
     } = useQuery(['statements', offset, query], () => getStatements(offset, query), {
         retry: false,
+        refetchInterval: 1000,
     });
 
     const start = offset + 1;
@@ -154,7 +161,7 @@ const Room = ({ history }) => {
                 </form>
             </>
             :
-            <div className={classnames('flex flex-col', { 
+            <div className={classnames('flex flex-col', {
                 // 'flex': !isLocked,
                 // 'hidden': isLocked,
             })}>
@@ -170,27 +177,31 @@ const Room = ({ history }) => {
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
-                            Transcript
-                        </Link>
+                                Transcript
+                            </Link>
                         }
 
-                        <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
-                            'bg-red-500 hover:bg-red-600': listening,
-                            'bg-emerald-500 hover:bg-emerald-600': !listening
-                        })} onClick={toggleListening}>
-                            <div className="mr-2">
-                                {
-                                    !listening
-                                        ? <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
-                                        </svg>
-                                        : <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clipRule="evenodd" />
-                                        </svg>
-                                }
-                            </div>
-                            {!listening ? 'Start' : 'Stop'} Recording
-                    </button>
+                        {
+                            !isClosed
+                            && <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
+                                'bg-red-500 hover:bg-red-600': listening,
+                                'bg-emerald-500 hover:bg-emerald-600': !listening
+                            })} onClick={toggleListening}>
+                                <div className="mr-2">
+                                    {
+                                        !listening
+                                            ? <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
+                                            </svg>
+                                            : <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clipRule="evenodd" />
+                                            </svg>
+                                    }
+                                </div>
+                                {!listening ? 'Start' : 'Stop'} Recording
+                            </button>
+                        }
+
                     </div>
                 </div>
 
@@ -218,7 +229,7 @@ const Room = ({ history }) => {
                                                     </div>
                                                 );
                                             })
-                                            : <div>No results found.</div>
+                                            : <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                             }
                         </div>
                     </div>
@@ -261,7 +272,7 @@ const Room = ({ history }) => {
                                                                 <Statement
                                                                     key={statement_id}
                                                                     id={statement_id}
-                                                                    editable={(isAdmin || auth.user.id === host)}
+                                                                    editable={isClosed && (isAdmin || auth.user.id === host)}
                                                                     statement={transcription}
                                                                     person={`${first_name} ${last_name}`}
                                                                     timeStamp={dayjs(created_at).format('MMM DD, YYYY h:mm A')}
@@ -305,7 +316,7 @@ const Room = ({ history }) => {
                                                 </div>
                                             </>
                                         )
-                                        : <div>No results found.</div>
+                                        : <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         }
                     </div>
                 </div>

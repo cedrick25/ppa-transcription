@@ -18,21 +18,30 @@ const Meetings = () => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
+    const [counters, setCounters] = useState({
+        'open': 0,
+        'closed': 0,
+    });
     const [showClosed, setShowClosed] = useState(false);
 
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
 
-    const getMeetings = (offset, query) => axios.get(`/Meetings/get/limit/${limit}/offset/${offset}/like/${query}`);
+    const getMeetings = (showClosed, offset, query) => axios.get(`/Meetings/get/status/${(!showClosed ? 'open' : 'closed')}/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
         isError,
         data: response,
-    } = useQuery(['meetings', offset, query], () => getMeetings(offset, query), {
+    } = useQuery(['meetings', showClosed, offset, query], () => getMeetings(showClosed, offset, query), {
         retry: false,
         keepPreviousData: true,
-        staleTime: 'Infinity'
+        staleTime: 'Infinity',
+        onSettled: response => {
+            const { counters } = response?.data;
+
+            setCounters(counters);
+        }
     });
 
     const start = offset + 1;
@@ -67,11 +76,11 @@ const Meetings = () => {
                 <div className="bg-white flex shadow rounded mb-1">
                     <button onClick={() => { setOffset(0); setShowClosed(false); }} className={classnames('text-gray-500 text-xs font-semibold px-4 py-3 flex space-x-1 border-b-2 border-white transition-all duration-100 ease-in', { 'text-light-blue-400 border-light-blue-400': !showClosed })}>
                         <div>Open</div>
-                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': !showClosed })}>99</div>
+                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': !showClosed })}>{(counters && counters.open) || 0}</div>
                     </button>
                     <button onClick={() => { setOffset(0); setShowClosed(true); }} className={classnames('text-gray-500 text-xs font-semibold px-4 py-3 flex space-x-1 border-b-2 border-white transition-all duration-100 ease-in', { 'text-light-blue-400 border-light-blue-400': showClosed })}>
                         <div>Closed</div>
-                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': showClosed })}>9</div>
+                        <div className={classnames('bg-gray-400 text-white font-semibold rounded-full px-2', { 'bg-light-blue-400': showClosed })}>{(counters && counters.closed) || 0}</div>
                     </button>
                 </div>
             </div>
@@ -80,7 +89,7 @@ const Meetings = () => {
                     ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', 'Actions']} rowCount={limit} />
                     : isError
                         ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
-                        : response.data.payload.length > 0
+                        : response?.data?.payload?.length > 0
                             ? (
                                 <>
                                     <div className="w-full overflow-y-hidden overflow-x-auto mb-5 pb-5">
@@ -106,6 +115,7 @@ const Meetings = () => {
                                                             user_account_id,
                                                             first_name,
                                                             last_name,
+                                                            closed_at,
                                                         } = meeting;
 
                                                         return (
@@ -130,13 +140,21 @@ const Meetings = () => {
                                                                                     <PencilAltIcon className="h-4 w-4 mr-1" />
                                                                                     <small>Edit</small>
                                                                                 </Link>
-                                                                                <button
-                                                                                    // onClick={() => showConfirmation(user_account_id)} 
-                                                                                    className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none"
-                                                                                >
-                                                                                    <CloseIcon className="h-4 w-4 mr-1" />
-                                                                                    <small>Close</small>
-                                                                                </button>
+                                                                                {
+                                                                                    closed_at === null
+                                                                                        ? <button
+                                                                                            // onClick={() => showConfirmation(user_account_id)} 
+                                                                                            className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none"
+                                                                                        >
+                                                                                            <CloseIcon className="h-4 w-4 mr-1" />
+                                                                                            <small>Close</small>
+                                                                                        </button>
+                                                                                        : <Link to={`/meetings/update/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
+                                                                                            <PencilAltIcon className="h-4 w-4 mr-1" />
+                                                                                            <small>Minutes</small>
+                                                                                        </Link>
+                                                                                }
+
                                                                                 <button
                                                                                     // onClick={() => showConfirmation(user_account_id)} 
                                                                                     className="p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none"
@@ -190,7 +208,7 @@ const Meetings = () => {
                                     </div>
                                 </>
                             )
-                            : <div>No results found.</div>
+                            : <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
             }
         </div >
     );

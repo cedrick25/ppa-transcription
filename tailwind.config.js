@@ -30,6 +30,7 @@ module.exports = {
             emerald: colors.emerald,
             teal: colors.teal,
             cyan: colors.cyan,
+            sky: colors.sky,
             'light-blue': colors.lightBlue,
             blue: colors.blue,
             indigo: colors.indigo,
