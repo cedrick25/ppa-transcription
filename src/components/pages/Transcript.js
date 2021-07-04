@@ -12,7 +12,8 @@ const Transcript = ({ history }) => {
     const { meeting_id } = useParams();
     const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
     const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
-    const pdfTitle = title + ' Transcript';
+    const [version, setVersion] = useState('ORIGINAL');
+    const pdfTitle = title + ' Transcript - ' + version;
     const [auth,] = useContext(AuthContext);
     const [host, setHost] = useState();
 
@@ -31,18 +32,19 @@ const Transcript = ({ history }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [host]);
 
-    const getStatements = () => axios.get(`/Meetings/statements/meeting_id/${meeting_id}`);
+    const getStatements = version => axios.get(`/Meetings/statements/meeting_id/${meeting_id}/version/${version}`);
     const {
         isLoading,
         isError,
         data: response,
-    } = useQuery('transcript', getStatements, {
+        refetch,
+    } = useQuery(['transcript', version], () => getStatements(version), {
         retry: false,
     });
 
     return (
         <div className="min-h-screen flex flex-col space-y-10">
-            <div className="flex-grow-0 flex justify-between items-center">
+            <div className="flex-grow-0 flex justify-between items-start">
                 <div>
                     <h1 className="text-gray-700 text-xl font-bold uppercase">{title}</h1>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
@@ -51,6 +53,7 @@ const Transcript = ({ history }) => {
                             && `${dayjs(meeting?.data?.data?.payload.schedule_date).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_start).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_end).format('h:mm A')}`
                         }
                     </p>
+                    <p className="text-sm text-gray-700 mt-10">Currently showing the <span className="font-semibold">{ version !== 'ORIGINAL' ? 'Edited/Current' : 'Original'}</span> version of this Meeting's Transcript. <button className="font-semibold hover:text-light-blue-500" onClick={() => { setVersion(version === 'ORIGINAL' ? 'EDITED' : 'ORIGINAL'); refetch() }}>Click here to show the {version === 'ORIGINAL' ? 'Edited/Current' : 'Original'} version.</button></p>
                 </div>
 
                 {
@@ -91,7 +94,7 @@ const Transcript = ({ history }) => {
                     : isError || response.data.payload.length < 1
                         ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         : <PDFViewer className="flex-grow">
-                            <TranscriptionDocument title={pdfTitle  } statements={response.data.payload} />
+                            <TranscriptionDocument title={pdfTitle} statements={response.data.payload} />
                         </PDFViewer>
             }
 

@@ -19,7 +19,7 @@ const Room = ({ history }) => {
     const isAdmin = auth.user.user_type === '1';
 
     const [isAuthorized, setIsAuthorized] = useState(false);
-    const [meetingName, setMeetingName] = useState('Room');
+    const [meetingName, setMeetingName] = useState('');
     const [meetingDetails, setMeetingDetails] = useState('');
     const [meetingPassword, setMeetingPassword] = useState('');
     const { value: password, bind: bindPassword } = useInput('');
@@ -100,19 +100,19 @@ const Room = ({ history }) => {
 
     const participants = useQuery('participants', () => axios.get(`/Meetings/participants/meeting_id/${meeting_id}`), { 
         retry: false,
-        refetchInterval: 1000 
+        refetchInterval: 5000, 
     });
 
-    const getStatements = (offset, query) => axios.get(`/Meetings/statements/meeting_id/${meeting_id}/limit/${limit}/offset/${offset}/like/${query}`);
+    const getStatements = (offset, query, isClosed) => axios.get(`/Meetings/statements/meeting_id/${meeting_id}/version/${(!isClosed ? 'ORIGINAL' : 'EDITED')}/limit/${limit}/offset/${offset}/like/${query}`);
 
     const {
         isLoading,
         isError,
         data: response,
         refetch,
-    } = useQuery(['statements', offset, query], () => getStatements(offset, query), {
+    } = useQuery(['statements', offset, query, isClosed], () => getStatements(offset, query, isClosed), {
         retry: false,
-        refetchInterval: 1000,
+        refetchInterval: 5000,
     });
 
     const start = offset + 1;
@@ -172,12 +172,12 @@ const Room = ({ history }) => {
                     </div>
                     <div className="flex items-center space-x-3">
                         {
-                            (isAdmin || auth.user.id === host)
+                            isClosed && (isAdmin || auth.user.id === host)
                             && <Link to={`/meetings/${meeting_id}/transcript`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
-                                Transcript
+                                Download Transcript
                             </Link>
                         }
 
