@@ -12,6 +12,7 @@ import PlusIcon from '../partials/icons/Plus';
 import PencilAltIcon from '../partials/icons/PencilAlt';
 import CloseIcon from '../partials/icons/Close';
 import TrashIcon from '../partials/icons/Trash';
+import DocumentTextIcon from '../partials/icons/DocumentText';
 import Modal from '../partials/Modal';
 import { alertIcon } from '../partials/Alert';
 
@@ -260,7 +261,7 @@ const Meetings = () => {
                                                                                             <small>Close</small>
                                                                                         </button>
                                                                                         : <Link to={`/meetings/update/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
-                                                                                            <PencilAltIcon className="h-4 w-4 mr-1" />
+                                                                                            <DocumentTextIcon className="h-4 w-4 mr-1" />
                                                                                             <small>Minutes</small>
                                                                                         </Link>
                                                                                 }
