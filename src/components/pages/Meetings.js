@@ -24,7 +24,8 @@ const Meetings = () => {
         'open': 0,
         'closed': 0,
     });
-    const [showClosed, setShowClosed] = useState(false);
+    // const [showClosed, setShowClosed] = useState(false);
+    const [showClosed, setShowClosed] = useState(true);
 
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
@@ -197,7 +198,7 @@ const Meetings = () => {
             </div>
             {
                 isLoading
-                    ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', 'Actions']} rowCount={limit} />
+                    ? <TableLoader headers={['Name', 'Date', 'Schedule', 'Host', '']} rowCount={limit} />
                     : isError
                         ? <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
                         : response?.data?.payload?.length > 0
@@ -211,6 +212,7 @@ const Meetings = () => {
                                                     <th className="px-6 py-3 font-semibold">Date</th>
                                                     <th className="px-6 py-3 font-semibold">Schedule</th>
                                                     <th className="px-6 py-3 font-semibold w-72">Host</th>
+                                                    { showClosed && <th className="px-6 py-3 font-semibold w-72">Closed</th> }
                                                     <th className="px-6 py-3 font-semibold"></th>
                                                 </tr>
                                             </thead>
@@ -237,6 +239,7 @@ const Meetings = () => {
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(schedule_date).format('MMM DD, YYYY')}`}</td>
                                                                 <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(schedule_date + ' ' + schedule_start).format('h:mm A')} - ${dayjs(schedule_date + ' ' + schedule_end).format('h:mm A')}`}</td>
                                                                 <td className="px-6 py-3">{`${first_name} ${last_name}`}</td>
+                                                                { showClosed && <td className="px-6 py-3 whitespace-nowrap">{`${dayjs(closed_at).format('MMM DD, YYYY - h:mm A')}`}</td> }
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex space-x-3 justify-end items-middle">
                                                                         {/* <Link to={`/meetings/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
@@ -260,7 +263,7 @@ const Meetings = () => {
                                                                                             <CloseIcon className="h-4 w-4 mr-1" />
                                                                                             <small>Close</small>
                                                                                         </button>
-                                                                                        : <Link to={`/meetings/update/${meeting_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
+                                                                                        : <Link to={`/meetings/${meeting_id}/minutes`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
                                                                                             <DocumentTextIcon className="h-4 w-4 mr-1" />
                                                                                             <small>Minutes</small>
                                                                                         </Link>

@@ -367,7 +367,6 @@ const MeetingForm = ({ history }) => {
                                             }}
                                         />
                                         <small className="text-gray-600">* Users selected above will receive notifcations containing the meeting password.</small>
-                                        <p className="text-red-500 text-xs font-semibold">{errors.meetingName}</p>
                                     </div>
                                 </div>
                             }

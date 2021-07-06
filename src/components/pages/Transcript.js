@@ -20,10 +20,13 @@ const Transcript = ({ history }) => {
     useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
-            const { user_account_id: host } = response.data.payload;
+            const { user_account_id: host, closed_at: isClosed } = response.data.payload;
+
+            if (!isClosed) history.replace('/meetings')
 
             setHost(host);
         },
+        onError: () => history.replace('/meetings'),
     });
 
     useEffect(() => {

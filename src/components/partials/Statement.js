@@ -4,7 +4,7 @@ import TextareaAutosize from 'react-autosize-textarea';
 import { useInput } from '../../hooks/input-hook';
 import CheckIcon from '../partials/icons/Check';
 import XIcon from '../partials/icons/X';
-import PencilIcon from '../partials/icons/Trash';
+import PencilIcon from '../partials/icons/Pencil';
 import TrashIcon from '../partials/icons/Trash';
 import axios from 'axios';
 import classnames from 'classnames';

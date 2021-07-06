@@ -58,7 +58,7 @@ const AccountSettings = ({ history }) => {
                             ? <div className="text-gray-600 text-sm">Loading...</div>
                             : profile.isError
                                 ? <div className="text-gray-600 text-sm">No results found.</div>
-                                : <div>{details}</div>
+                                : <div>{details || 'Loading...' }</div>
                     }
                 </div>
             </div>
