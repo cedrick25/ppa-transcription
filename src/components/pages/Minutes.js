@@ -1,6 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useInput } from '../../hooks/input-hook';
+import { selectStyles } from '../../utils/selectStyles';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
@@ -8,8 +9,7 @@ import classnames from 'classnames';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import { useEditor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import TipTapEditor from '../partials/tiptap/TipTapEditor';
+import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
 
 import Alert from '../partials/Alert';
 
@@ -30,69 +30,46 @@ const Minutes = ({ history }) => {
     const { value: approvers, setValue: setApprovers } = useInput([]);
 
     const animatedComponents = makeAnimated();
-    const selectStyles = {
-        control: (styles, state) => ({
-            ...styles,
-            borderWidth: '2px',
-            borderStyle: 'solid',
-            borderColor: state.isFocused ? '#38BDF8' : 'white',
-            borderRadius: '0.375rem',
-            boxShadow: 'none',
-            padding: '0 0.125rem',
-            ':hover': {
-                borderColor: state.isFocused ? '#38BDF8' : 'white',
-            },
-        }),
-        multiValue: (styles) => ({
-            ...styles,
-            backgroundColor: '#0EA5E9',
-            borderRadius: '0.375rem',
-        }),
-        multiValueLabel: (styles) => ({
-            ...styles,
-            color: 'white',
-        }),
-        multiValueRemove: (styles, { data }) => ({
-            ...styles,
-            borderRadius: '0.375rem',
-            color: 'white',
-            ':hover': {
-                backgroundColor: '#38BDF8',
-                cursor: 'pointer'
-            },
-        }),
-    };
 
-    const editorConfig = {
-        extensions: [
-            StarterKit,
-        ],
-        editorProps: {
-            attributes: {
-                class: 'text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-light-blue-400 focus:shadow-none h-36',
-            },
-        },
-    };
-
-    const preliminaries = useEditor(editorConfig);
-    const reading = useEditor(editorConfig);
-    const remarks = useEditor(editorConfig);
+    const preliminariesEditor = useEditor(editorConfig);
+    const readingEditor = useEditor(editorConfig);
+    const remarksEditor = useEditor(editorConfig);
 
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
     useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
+        retry: false,
+        keepPreviousData: true,
+        staleTime: 'Infinity',
+        refetchOnWindowFocus: false,
         onSuccess: response => {
             const {
                 user_account_id: host,
-                meeting_venue: meetingVenue,
                 closed_at: isClosed,
+                minutes: {
+                    meeting_venue: meetingVenue,
+                    preliminaries,
+                    reading,
+                    remarks,
+                    authors,
+                    reviewers,
+                    approvers,
+                },
             } = response.data.payload;
 
             if (!isClosed) history.replace('/meetings')
 
             setHost(host);
             setMeetingVenue(meetingVenue || '');
+            preliminariesEditor.commands.setContent(preliminaries);
+            readingEditor.commands.setContent(reading);
+            remarksEditor.commands.setContent(remarks);
+
+            const options = users.data?.data?.payload?.map(obj => ({ value: obj.user_account_id, label: `${obj.first_name} ${obj.last_name}` }));
+            setAuthors(options?.filter((el) => authors && authors?.some((f) => f.value === el.value)));
+            setReviewers(options?.filter((el) => reviewers && reviewers?.some((f) => f.value === el.value)));
+            setApprovers(options?.filter((el) => approvers && approvers?.some((f) => f.value === el.value)));
         },
         onError: () => history.replace('/meetings'),
     });
@@ -100,7 +77,7 @@ const Minutes = ({ history }) => {
     const validateForm = callback => {
         const validationErrors = {};
 
-        if (!meetingVenue) validationErrors.meetingVenue = 'Meeting Venue is required';
+        // if (!meetingVenue) validationErrors.meetingVenue = 'Meeting Venue is required';
 
         setErrors(validationErrors);
 
@@ -109,10 +86,10 @@ const Minutes = ({ history }) => {
         }
     };
 
-    const upsertMinutes = useMutation(data => axios.post('/Meetings/update', data), {
+    const upsertMinutes = useMutation(data => axios.post('/Minutes/upsert', data), {
         onSuccess: () => {
             setStatus('Success');
-            setMessage('Meeting Updated!');
+            setMessage('Minutes Updated!');
         },
         onError: error => {
             const { errors, message } = error.response.data;
@@ -130,9 +107,9 @@ const Minutes = ({ history }) => {
 
         const fields = {
             meeting_venue: meetingVenue,
-            preliminaries: preliminaries.getHTML(),
-            reading: reading.getHTML(),
-            remarks: remarks.getHTML(),
+            preliminaries: preliminariesEditor.getHTML(),
+            reading: readingEditor.getHTML(),
+            remarks: remarksEditor.getHTML(),
             authors,
             reviewers,
             approvers,
@@ -140,13 +117,13 @@ const Minutes = ({ history }) => {
 
         console.log(fields);
 
-        // // Send request to API
-        // validateForm(() => 
-        //     upsertMinutes.mutate({
-        //         meeting_id,
-        //         ...fields
-        //     })
-        // );
+        // Send request to API
+        validateForm(() => 
+            upsertMinutes.mutate({
+                meeting_id,
+                ...fields
+            })
+        );
     };
 
     useEffect(() => {
@@ -195,24 +172,24 @@ const Minutes = ({ history }) => {
 
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
-                            <label htmlFor="preliminaries" className="font-semibold text-gray-500">Preliminaries</label>
-                            <TipTapEditor editor={preliminaries} />
+                            <label htmlFor="preliminariesEditor" className="font-semibold text-gray-500">Preliminaries</label>
+                            <TipTapEditor editor={preliminariesEditor} />
                             <p className="text-red-500 text-xs font-semibold">{errors.preliminaries}</p>
                         </div>
                     </div>
 
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
-                            <label htmlFor="reading" className="font-semibold text-gray-500">Reading of the Minutes</label>
-                            <TipTapEditor editor={reading} />
+                            <label htmlFor="readingEditor" className="font-semibold text-gray-500">Reading of the Minutes</label>
+                            <TipTapEditor editor={readingEditor} />
                             <p className="text-red-500 text-xs font-semibold">{errors.reading}</p>
                         </div>
                     </div>
 
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
-                            <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
-                            <TipTapEditor editor={remarks} />
+                            <label htmlFor="remarksEditor" className="font-semibold text-gray-500">Remarks</label>
+                            <TipTapEditor editor={remarksEditor} />
                             <p className="text-red-500 text-xs font-semibold">{errors.remarks}</p>
                         </div>
                     </div>

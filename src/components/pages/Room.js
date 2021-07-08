@@ -140,6 +140,7 @@ const Room = ({ history }) => {
         !isAuthorized
             ? <>
                 <h1 className="text-gray-700 text-xl font-bold uppercase">{meetingName}</h1>
+                <h1 className="text-gray-700 text-xl font-bold">{finalTranscript}</h1>
                 <form className="flex items-end space-x-5 mt-3" onSubmit={authorize}>
                     <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3 text-sm">
                         <label htmlFor="password" className="font-semibold text-gray-500">Enter Meeting Password</label>

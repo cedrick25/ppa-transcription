@@ -11,9 +11,9 @@ const MenuBar = ({ editor }) =>
                     title="bold"
                     onClick={() => editor.chain().focus().toggleBold().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('bold'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('bold'),
                         }
                     )}
                 >
@@ -25,9 +25,9 @@ const MenuBar = ({ editor }) =>
                     title="italic"
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('italic'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('italic'),
                         }
                     )}
                 >
@@ -39,9 +39,9 @@ const MenuBar = ({ editor }) =>
                     title="strikethrough"
                     onClick={() => editor.chain().focus().toggleStrike().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('strike'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('strike'),
                         }
                     )}
                 >
@@ -52,7 +52,7 @@ const MenuBar = ({ editor }) =>
                     aria-label="clear formatting"
                     title="clear formatting"
                     onClick={() => editor.chain().focus().unsetAllMarks().run()}
-                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400"
+                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path fill="none" d="M0 0h24v24H0z"/><path d="M12.651 14.065L11.605 20H9.574l1.35-7.661-7.41-7.41L4.93 3.515 20.485 19.07l-1.414 1.414-6.42-6.42zm-.878-6.535l.27-1.53h-1.8l-2-2H20v2h-5.927L13.5 9.257 11.773 7.53z"/></svg>
                 </button>
@@ -62,9 +62,9 @@ const MenuBar = ({ editor }) =>
                     title="bullet list"
                     onClick={() => editor.chain().focus().toggleBulletList().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('bulletList'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('bulletList'),
                         }
                     )}
                 >
@@ -76,9 +76,9 @@ const MenuBar = ({ editor }) =>
                     title="ordered list"
                     onClick={() => editor.chain().focus().toggleOrderedList().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('orderedList'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('orderedList'),
                         }
                     )}
                 >
@@ -90,9 +90,9 @@ const MenuBar = ({ editor }) =>
                     title="blockquote"
                     onClick={() => editor.chain().focus().toggleBlockquote().run()}
                     className={classnames(
-                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400',
+                        'bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500',
                         {
-                            'border-sky-300 shadow-none text-gray-700': editor.isActive('blockquote'),
+                            'bg-sky-100 border-sky-400 shadow-none text-gray-700': editor.isActive('blockquote'),
                         }
                     )}
                 >
@@ -103,7 +103,7 @@ const MenuBar = ({ editor }) =>
                     aria-label="horizontal rule"
                     title="horizontal rule"
                     onClick={() => editor.chain().focus().setHorizontalRule().run()}
-                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400"
+                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path fill="none" d="M0 0h24v24H0z"/><path d="M2 11h2v2H2v-2zm4 0h12v2H6v-2zm14 0h2v2h-2v-2z"/></svg>
                 </button>
@@ -112,7 +112,7 @@ const MenuBar = ({ editor }) =>
                     aria-label="line break"
                     title="line break"
                     onClick={() => editor.chain().focus().setHardBreak().run()}
-                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400"
+                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path fill="none" d="M0 0h24v24H0z"/><path d="M15 18h1.5a2.5 2.5 0 1 0 0-5H3v-2h13.5a4.5 4.5 0 1 1 0 9H15v2l-4-3 4-3v2zM3 4h18v2H3V4zm6 14v2H3v-2h6z"/></svg>
                 </button>
@@ -121,7 +121,7 @@ const MenuBar = ({ editor }) =>
                     aria-label="undo"
                     title="undo"
                     onClick={() => editor.chain().focus().undo().run()}
-                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400"
+                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path fill="none" d="M0 0h24v24H0z"/><path d="M5.828 7l2.536 2.536L6.95 10.95 2 6l4.95-4.95 1.414 1.414L5.828 5H13a8 8 0 1 1 0 16H4v-2h9a6 6 0 1 0 0-12H5.828z"/></svg>
                 </button>
@@ -130,7 +130,7 @@ const MenuBar = ({ editor }) =>
                     aria-label="redo"
                     title="redo"
                     onClick={() => editor.chain().focus().redo().run()}
-                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-gray-50 hover:border-sky-400"
+                    className="bg-white text-gray-500 rounded-md shadow px-2 py-1 mr-2 mt-1 border-2 border-white text-xs hover:shadow-sm hover:text-black hover:bg-light-blue-200 hover:border-sky-500"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path fill="none" d="M0 0h24v24H0z"/><path d="M18.172 7H11a6 6 0 1 0 0 12h9v2h-9a8 8 0 1 1 0-16h7.172l-2.536-2.536L17.05 1.05 22 6l-4.95 4.95-1.414-1.414L18.172 7z"/></svg>
                 </button>

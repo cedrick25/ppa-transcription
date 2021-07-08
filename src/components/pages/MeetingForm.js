@@ -14,6 +14,7 @@ import LockOpenIcon from '../partials/icons/LockOpen';
 import LockClosedIcon from '../partials/icons/LockClosed';
 import EyeIcon from '../partials/icons/Eye';
 import EyeOffIcon from '../partials/icons/EyeOff';
+import selectStyles from '../../utils/selectStyles';
 
 const MeetingForm = ({ history }) => {
     const { meeting_id } = useParams();
@@ -333,38 +334,7 @@ const MeetingForm = ({ history }) => {
                                             isDisabled={users.isLoading}
                                             value={recipients}
                                             onChange={setRecipients}
-                                            styles={{
-                                                control: (styles, state) => ({
-                                                    ...styles,
-                                                    borderWidth: '2px',
-                                                    borderStyle: 'solid',
-                                                    borderColor: state.isFocused ? '#38BDF8' : 'white',
-                                                    borderRadius: '0.375rem',
-                                                    boxShadow: 'none',
-                                                    padding: '0 0.125rem',
-                                                    ':hover': {
-                                                        borderColor: state.isFocused ? '#38BDF8' : 'white',
-                                                    },
-                                                }),
-                                                multiValue: (styles) => ({
-                                                    ...styles,
-                                                    backgroundColor: '#0EA5E9',
-                                                    borderRadius: '0.375rem',
-                                                }),
-                                                multiValueLabel: (styles) => ({
-                                                    ...styles,
-                                                    color: 'white',
-                                                }),
-                                                multiValueRemove: (styles, { data }) => ({
-                                                    ...styles,
-                                                    borderRadius: '0.375rem',
-                                                    color: 'white',
-                                                    ':hover': {
-                                                        backgroundColor: '#38BDF8',
-                                                        cursor: 'pointer'
-                                                    },
-                                                }),
-                                            }}
+                                            styles={selectStyles}
                                         />
                                         <small className="text-gray-600">* Users selected above will receive notifcations containing the meeting password.</small>
                                     </div>

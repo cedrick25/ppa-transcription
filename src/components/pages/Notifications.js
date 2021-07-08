@@ -112,9 +112,9 @@ const Notifications = () => {
                                                             {title}
                                                             {
                                                                 !opened_at && <div className="relative">
-                                                                    <span class="absolute left-2 top-2 flex h-2 w-2">
-                                                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                                                                        <span class="relative rounded-full h-2 w-2 bg-blue-400 text-xs text-white flex justify-center items-center z-50"></span>
+                                                                    <span className="absolute left-2 top-2 flex h-2 w-2">
+                                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                                                        <span className="relative rounded-full h-2 w-2 bg-blue-400 text-xs text-white flex justify-center items-center z-50"></span>
                                                                     </span>
                                                                 </div>
                                                             }
