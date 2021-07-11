@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useInput } from '../../hooks/input-hook';
-import { selectStyles } from '../../utils/selectStyles';
+import selectStyles from '../../utils/selectStyles';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
@@ -10,7 +10,8 @@ import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import { useEditor } from '@tiptap/react'
 import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
-
+import DocumentDownloadIcon from '../partials/icons/DocumentDownload';
+import Topics from '../layouts/Topics';
 import Alert from '../partials/Alert';
 
 const Minutes = ({ history }) => {
@@ -58,7 +59,7 @@ const Minutes = ({ history }) => {
                 },
             } = response.data.payload;
 
-            if (!isClosed) history.replace('/meetings')
+            if (!isClosed) history.replace('/meetings');
 
             setHost(host);
             setMeetingVenue(meetingVenue || '');
@@ -135,11 +136,16 @@ const Minutes = ({ history }) => {
 
     return (
         <div className="min-h-screen flex flex-col space-y-10">
-            <div className="flex-grow-0 flex justify-between items-start">
+            <div className="flex-grow-0 flex justify-between items-start w-full md:w-9/12 lg:w-7/12">
                 <div>
-                    <h1 className="text-gray-700 text-xl font-bold uppercase">{title}</h1>
+                    <Link to={`/meetings/${meeting_id}`} title="Visit Meeting" className="text-gray-700 text-xl font-bold uppercase hover:text-light-blue-600">{title}</Link>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">Minutes of the Meeting</p>
                 </div>
+
+                <Link to={`/meetings/${meeting_id}/minutes/download`} className="pl-2 pr-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none flex items-center">
+                    <DocumentDownloadIcon className="h-5 w-5 mr-2" />
+                    Download Minutes
+                </Link>
             </div>
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
@@ -185,6 +191,8 @@ const Minutes = ({ history }) => {
                             <p className="text-red-500 text-xs font-semibold">{errors.reading}</p>
                         </div>
                     </div>
+
+                    <Topics/>
 
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
@@ -254,10 +262,8 @@ const Minutes = ({ history }) => {
                         </div>
                     </div>
 
-                    <div className="flex space-x-5 justify-end">
-                        <div className="w-full md:w-4/12 lg:w-3/12">
-                            <button type="submit" className="w-full py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>Save</button>
-                        </div>
+                    <div className="flex justify-end">
+                            <button type="submit" className="px-5 py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>Save Changes</button>
                     </div>
                 </div>
             </form>

@@ -71,7 +71,7 @@ const Users = () => {
                 <div className="mt-3">Are you sure you want to delete this User?</div>
             </div>
             <div className="flex justify-center space-x-5 mt-8">
-                <button onClick={() => deleteUser.mutate({ user_account_id: userId})} className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Delete</button>
+                <button onClick={() => deleteUser.mutate({ user_account_id: userId })} className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Delete</button>
                 <button onClick={() => setIsModalVisible(false)} className="px-4 py-2 text-sm font-medium text-white shadow bg-gray-500 focus:outline-none focus:ring rounded hover:bg-gray-600 hover:shadow-none">Cancel</button>
             </div>
         </>,
@@ -174,11 +174,11 @@ const Users = () => {
                                                                 <td className="px-6 py-3">
                                                                     <div className="flex space-x-3 justify-end items-middle">
                                                                         <Link to={`/users/update/${user_account_id}`} className="p-1 flex items-center uppercase font-semibold bg-white text-light-blue-400 hover:text-light-blue-600 focus:outline-none">
-                                                                            <PencilAltIcon className="h-4 w-4 mr-1"/>
+                                                                            <PencilAltIcon className="h-4 w-4 mr-1" />
                                                                             <small>Edit</small>
                                                                         </Link>
-                                                                        <button onClick={() => showConfirmation(user_account_id)} className="p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none">
-                                                                            <TrashIcon className="h-4 w-4 mr-1"/>
+                                                                        <button onClick={() => showConfirmation(user_account_id)} className="hidden p-1 flex items-center uppercase font-semibold bg-white text-red-400 hover:text-red-600 focus:outline-none">
+                                                                            <TrashIcon className="h-4 w-4 mr-1" />
                                                                             <small>Delete</small>
                                                                         </button>
                                                                     </div>
@@ -222,16 +222,15 @@ const Users = () => {
                                             onPageChange={handlePageClick}
                                         />
                                     </div>
-
-                                    <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="">
-                                        <div className="flex flex-col w-full pt-3">
-                                            {states[modalState]}
-                                        </div>
-                                    </Modal>
                                 </>
                             )
                             : <div className="bg-white shadow rounded text-gray-600 text-sm p-5">No results found.</div>
             }
+            <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="">
+                <div className="flex flex-col w-full pt-3">
+                    {states[modalState]}
+                </div>
+            </Modal>
         </div >
     );
 };

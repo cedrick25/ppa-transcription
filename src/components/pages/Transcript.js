@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect } from 'react';
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useQuery } from 'react-query';
 import { AuthContext } from '../../contexts/AuthContext';
 import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
@@ -10,14 +10,10 @@ import TranscriptionDocument from '../partials/TranscriptionDocument';
 
 const Transcript = ({ history }) => {
     const { meeting_id } = useParams();
-    const meeting = useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`));
-    const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
-    const [version, setVersion] = useState('ORIGINAL');
-    const pdfTitle = title + ' Transcript - ' + version;
     const [auth,] = useContext(AuthContext);
     const [host, setHost] = useState();
 
-    useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
+    const meeting = useQuery('meeting_details', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         enabled: typeof meeting_id !== 'undefined',
         onSuccess: response => {
             const { user_account_id: host, closed_at: isClosed } = response.data.payload;
@@ -28,6 +24,10 @@ const Transcript = ({ history }) => {
         },
         onError: () => history.replace('/meetings'),
     });
+
+    const title = (meeting.isError || meeting.isError) ? 'Meeting' : meeting?.data?.data?.payload.meeting_name;
+    const [version, setVersion] = useState('ORIGINAL');
+    const pdfTitle = title + ' Transcript - ' + version;
 
     useEffect(() => {
         if (typeof host !== 'undefined' && (auth.user.user_type !== '1' && auth.user.id !== host)) history.replace('/meetings');
@@ -49,14 +49,14 @@ const Transcript = ({ history }) => {
         <div className="min-h-screen flex flex-col space-y-10">
             <div className="flex-grow-0 flex justify-between items-start">
                 <div>
-                    <h1 className="text-gray-700 text-xl font-bold uppercase">{title}</h1>
+                    <Link to={`/meetings/${meeting_id}`} title="Visit Meeting" className="text-gray-700 text-xl font-bold uppercase hover:text-light-blue-600">{title}</Link>
                     <p className="text-gray-500 text-sm font-semibold tracking-wide mt-1">
                         {
                             (!meeting.isLoading && !meeting.isError)
                             && `${dayjs(meeting?.data?.data?.payload.schedule_date).format('MMM DD, YYYY')} ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_start).format('h:mm A')} - ${dayjs(meeting?.data?.data?.payload.schedule_date + ' ' + meeting?.data?.data?.payload.schedule_end).format('h:mm A')}`
                         }
                     </p>
-                    <p className="text-sm text-gray-700 mt-10">Currently showing the <span className="font-semibold">{ version !== 'ORIGINAL' ? 'Edited/Current' : 'Original'}</span> version of this Meeting's Transcript. <button className="font-semibold hover:text-light-blue-500" onClick={() => { setVersion(version === 'ORIGINAL' ? 'EDITED' : 'ORIGINAL'); refetch() }}>Click here to show the {version === 'ORIGINAL' ? 'Edited/Current' : 'Original'} version.</button></p>
+                    <p className="text-sm text-gray-700 mt-10">Currently showing the <span className="font-semibold">{ version !== 'ORIGINAL' ? 'Edited/Current' : 'Original'}</span> version of this Meeting's Transcript. <button className="font-semibold text-light-blue-400 hover:text-light-blue-500" onClick={() => { setVersion(version === 'ORIGINAL' ? 'EDITED' : 'ORIGINAL'); refetch() }} title={`Click here to show the ${version === 'ORIGINAL' ? 'Edited/Current' : 'Original'} version.`}>Click here to show the {version === 'ORIGINAL' ? 'Edited/Current' : 'Original'} version.</button></p>
                 </div>
 
                 {

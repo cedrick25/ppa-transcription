@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 
 const TranscriptionDocument = ({ 
     title = 'Transcript', 
-    statements 
+    statements
 }) => {
     const styles = StyleSheet.create({
         page: {
@@ -51,6 +51,7 @@ const TranscriptionDocument = ({
                 <View style={styles.section}>
                     {
                         statements 
+                        && Array.isArray(statements)
                         && statements.map(statement => {
                             const {
                                 statement_id,

@@ -30,6 +30,8 @@ const UpdateProfile   = lazy(() => import('./components/pages/UpdateProfile'));
 const Meetings        = lazy(() => import('./components/pages/Meetings'));
 const MeetingForm     = lazy(() => import('./components/pages/MeetingForm'));
 const Minutes         = lazy(() => import('./components/pages/Minutes'));
+const TopicForm       = lazy(() => import('./components/pages/TopicForm'));
+const MinutesDownload = lazy(() => import('./components/pages/MinutesDownload'));
 const Room            = lazy(() => import('./components/pages/Room'));
 const Transcript      = lazy(() => import('./components/pages/Transcript'));
 const Users           = lazy(() => import('./components/pages/Users'));
@@ -77,6 +79,9 @@ function App() {
         '/meetings/:meeting_id',
         '/meetings/:meeting_id/transcript',
         '/meetings/:meeting_id/minutes',
+        '/meetings/:meeting_id/minutes/download',
+        '/meetings/:meeting_id/topics/create',
+        '/meetings/:meeting_id/topics/update/:topic_id',
         '/users',
         '/users/create',
         '/users/update/:user_id',
@@ -135,6 +140,9 @@ function App() {
                                                         <PrivateRoute exact path="/meetings/:meeting_id" component={Room} />
                                                         <PrivateRoute exact path="/meetings/:meeting_id/transcript" component={Transcript} />
                                                         <PrivateRoute exact path="/meetings/:meeting_id/minutes" component={Minutes} />
+                                                        <PrivateRoute exact path="/meetings/:meeting_id/minutes/download" component={MinutesDownload} />
+                                                        <PrivateRoute exact path="/meetings/:meeting_id/topics/create" component={TopicForm} />
+                                                        <PrivateRoute exact path="/meetings/:meeting_id/topics/update/:topic_id" component={TopicForm} />
                                                         <PrivateRoute exact path="/users" component={Users} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/create" component={UserForm} roles={[1]}/>
                                                         <PrivateRoute exact path="/users/update/:user_id" component={UserForm} roles={[1]}/>
