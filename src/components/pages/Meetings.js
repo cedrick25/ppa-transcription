@@ -24,8 +24,8 @@ const Meetings = () => {
         'open': 0,
         'closed': 0,
     });
-    // const [showClosed, setShowClosed] = useState(false);
-    const [showClosed, setShowClosed] = useState(true);
+    const [showClosed, setShowClosed] = useState(false);
+    // const [showClosed, setShowClosed] = useState(true);
 
     const [auth,] = useContext(AuthContext);
     const isAdmin = auth.user.user_type === '1';
