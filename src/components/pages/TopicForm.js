@@ -56,6 +56,7 @@ const TopicForm = ({ history }) => {
 
     const onFormSubmit = e => {
         e.preventDefault();
+        smoothScrollToTop();
 
         const fields = {
             meeting_id,
@@ -93,7 +94,6 @@ const TopicForm = ({ history }) => {
             resetResolution();
             // summaryEditor.commands.setContent('');
             // resolutionEditor.commands.setContent('');
-            smoothScrollToTop();
         },
         onError: error => {
             const { errors, message } = error.response.data;
@@ -110,7 +110,6 @@ const TopicForm = ({ history }) => {
         onSuccess: () => {
             setStatus('Success');
             setMessage('Topic Updated!');
-            smoothScrollToTop();
         },
         onError: error => {
             const { errors, message } = error.response.data;

@@ -13,6 +13,7 @@ import makeAnimated from 'react-select/animated';
 import DocumentDownloadIcon from '../partials/icons/DocumentDownload';
 import Topics from '../layouts/Topics';
 import Alert from '../partials/Alert';
+import { smoothScrollToTop } from '../layouts/ScrollToTop';
 
 const Minutes = ({ history }) => {
     const { meeting_id } = useParams();
@@ -111,6 +112,7 @@ const Minutes = ({ history }) => {
 
     const onFormSubmit = e => {
         e.preventDefault();
+        smoothScrollToTop();
 
         const fields = {
             meeting_venue: meetingVenue,
@@ -125,7 +127,7 @@ const Minutes = ({ history }) => {
             approvers,
         };
 
-        console.log(fields);
+        // console.log(fields);
 
         // Send request to API
         validateForm(() =>

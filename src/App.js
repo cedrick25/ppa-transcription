@@ -128,7 +128,7 @@ function App() {
                                                 </Header>
 
                                                 {/* Body */}
-                                                <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20">
+                                                <main className="h-full overflow-x-hidden overflow-y-auto px-5 py-10 md:px-10 lg:px-20" id="mainContainer">
                                                     <Switch>
                                                         <PrivateRoute exact path="/account-settings" component={AccountSettings}/>
                                                         <PrivateRoute exact path="/account-settings/update-profile" component={UpdateProfile}/>
