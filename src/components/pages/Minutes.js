@@ -8,8 +8,8 @@ import axios from 'axios';
 import classnames from 'classnames';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
-import { useEditor } from '@tiptap/react'
-import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
+// import { useEditor } from '@tiptap/react'
+// import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
 import DocumentDownloadIcon from '../partials/icons/DocumentDownload';
 import Topics from '../layouts/Topics';
 import Alert from '../partials/Alert';
@@ -26,15 +26,18 @@ const Minutes = ({ history }) => {
     const [status, setStatus] = useState('Error');
 
     const { value: meetingVenue, bind: bindMeetingVenue, setValue: setMeetingVenue } = useInput('');
+    const { value: preliminaries, bind: bindPreliminaries, setValue: setPreliminaries } = useInput('');
+    const { value: reading, bind: bindReading, setValue: setReading } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks } = useInput('');
     const { value: authors, setValue: setAuthors } = useInput([]);
     const { value: reviewers, setValue: setReviewers } = useInput([]);
     const { value: approvers, setValue: setApprovers } = useInput([]);
 
     const animatedComponents = makeAnimated();
 
-    const preliminariesEditor = useEditor(editorConfig);
-    const readingEditor = useEditor(editorConfig);
-    const remarksEditor = useEditor(editorConfig);
+    // const preliminariesEditor = useEditor(editorConfig);
+    // const readingEditor = useEditor(editorConfig);
+    // const remarksEditor = useEditor(editorConfig);
 
     const users = useQuery('users', () => axios.get('/User_accounts/get'));
 
@@ -63,9 +66,12 @@ const Minutes = ({ history }) => {
 
             setHost(host);
             setMeetingVenue(meetingVenue || '');
-            preliminariesEditor.commands.setContent(preliminaries);
-            readingEditor.commands.setContent(reading);
-            remarksEditor.commands.setContent(remarks);
+            setPreliminaries(preliminaries || '');
+            setReading(reading || '');
+            setRemarks(remarks || '');
+            // preliminariesEditor.commands.setContent(preliminaries);
+            // readingEditor.commands.setContent(reading);
+            // remarksEditor.commands.setContent(remarks);
 
             const options = users.data?.data?.payload?.map(obj => ({ value: obj.user_account_id, label: `${obj.first_name} ${obj.last_name}` }));
             setAuthors(options?.filter((el) => authors && authors?.some((f) => f.value === el.value)));
@@ -108,9 +114,12 @@ const Minutes = ({ history }) => {
 
         const fields = {
             meeting_venue: meetingVenue,
-            preliminaries: preliminariesEditor.getHTML(),
-            reading: readingEditor.getHTML(),
-            remarks: remarksEditor.getHTML(),
+            preliminaries,
+            reading,
+            remarks,
+            // preliminaries: preliminariesEditor.getHTML(),
+            // reading: readingEditor.getHTML(),
+            // remarks: remarksEditor.getHTML(),
             authors,
             reviewers,
             approvers,
@@ -119,7 +128,7 @@ const Minutes = ({ history }) => {
         console.log(fields);
 
         // Send request to API
-        validateForm(() => 
+        validateForm(() =>
             upsertMinutes.mutate({
                 meeting_id,
                 ...fields
@@ -176,7 +185,41 @@ const Minutes = ({ history }) => {
                         </div>
                     </div>
 
-                    <div className="flex space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="preliminaries" className="font-semibold text-gray-500">Preliminaries</label>
+                        <textarea
+                            name="preliminaries"
+                            className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                'border-red-400 outline-none shadow-none': errors.preliminaries
+                            })}
+                            {...bindPreliminaries}
+                            placeholder="Preliminaries"
+                            rows="10"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            required
+                        />
+                        <p className="text-red-500 text-xs font-semibold">{errors.preliminaries}</p>
+                    </div>
+
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="reading" className="font-semibold text-gray-500">Reading of the Minutes</label>
+                        <textarea
+                            name="reading"
+                            className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                'border-red-400 outline-none shadow-none': errors.reading
+                            })}
+                            {...bindReading}
+                            placeholder="Reading of the Minutes"
+                            rows="10"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            required
+                        />
+                        <p className="text-red-500 text-xs font-semibold">{errors.reading}</p>
+                    </div>
+
+                    {/* <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
                             <label htmlFor="preliminariesEditor" className="font-semibold text-gray-500">Preliminaries</label>
                             <TipTapEditor editor={preliminariesEditor} />
@@ -190,17 +233,34 @@ const Minutes = ({ history }) => {
                             <TipTapEditor editor={readingEditor} />
                             <p className="text-red-500 text-xs font-semibold">{errors.reading}</p>
                         </div>
+                    </div> */}
+
+                    <Topics />
+
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
+                        <textarea
+                            name="remarks"
+                            className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                'border-red-400 outline-none shadow-none': errors.remarks
+                            })}
+                            {...bindRemarks}
+                            placeholder="Remarks"
+                            rows="10"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            required
+                        />
+                        <p className="text-red-500 text-xs font-semibold">{errors.remarks}</p>
                     </div>
 
-                    <Topics/>
-
-                    <div className="flex space-x-5">
+                    {/* <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
                             <label htmlFor="remarksEditor" className="font-semibold text-gray-500">Remarks</label>
                             <TipTapEditor editor={remarksEditor} />
                             <p className="text-red-500 text-xs font-semibold">{errors.remarks}</p>
                         </div>
-                    </div>
+                    </div> */}
 
                     <div className="flex space-x-5">
                         <div className="w-full flex flex-col space-y-2 mt-3">
@@ -263,7 +323,7 @@ const Minutes = ({ history }) => {
                     </div>
 
                     <div className="flex justify-end">
-                            <button type="submit" className="px-5 py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>Save Changes</button>
+                        <button type="submit" className="px-5 py-2 mt-6 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none" onClick={() => setMessage('')}>Save Changes</button>
                     </div>
                 </div>
             </form>

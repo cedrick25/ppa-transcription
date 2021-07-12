@@ -56,42 +56,47 @@ const styles = StyleSheet.create({
 const convertNode = element => {
     let value;
 
+    console.log('Element:')
     console.log(element)
+
+    const content = element['$$typeof'] === 'Symbol(react.element)'
+        ? convert(element.props.children)
+        : element.props.children;
 
     switch (element.type) {
         case 'strong':
-            value = (<Text style={styles.h1}>{element.props.children}</Text>)
+            value = <Text style={styles.h1}>{content}</Text>;
             break;
         default:
-            value = (<Text>{element.props.children}</Text>)
+            value = <Text>{content}</Text>;
             break;
     }
 
     return value;
 }
 
-const convert = elements => {
-    // let returnContentConst;
+const convert = html => {
 
-    const returnContentConst = elements.map(element => {
-        return (
-            <Text>
-                {
-                    Array.isArray(element.props.children)
-                        ? convert(element.props.children)
-                        : convertNode(element)
-                }
-            </Text>
-        );
-    })
+    const returnContentConst =
+        Array.isArray(html)
+            ? html.map(element => convertNode(element))
+            : convertNode(html)
 
     return returnContentConst;
 }
 
-const htmlParser = (taskDescription) => {
-    if (taskDescription) {
-        const parsedHtml = parse(taskDescription);
-        console.log(parsedHtml)
+// check if element is array
+// if array: foreach then convert to element then pass children to self
+// if not array convert to element then pass children to self
+
+// element/s > children (element/s)
+
+const htmlParser = (htmlString) => {
+    if (htmlString) {
+        const parsedHtml = parse(htmlString);
+
+        console.log('Parsed:');
+        console.log(parsedHtml);
 
         return convert(parsedHtml);
     }

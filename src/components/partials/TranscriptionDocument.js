@@ -8,6 +8,7 @@ const TranscriptionDocument = ({
     const styles = StyleSheet.create({
         page: {
             flexDirection: 'row',
+            padding: '30px',
         },
         section: {
             margin: 10,

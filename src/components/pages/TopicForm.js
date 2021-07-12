@@ -6,9 +6,9 @@ import axios from 'axios';
 import classnames from 'classnames';
 import Alert from '../partials/Alert';
 import { smoothScrollToTop } from '../layouts/ScrollToTop';
-import { useEditor } from '@tiptap/react'
-import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
 import { AuthContext } from '../../contexts/AuthContext';
+// import { useEditor } from '@tiptap/react'
+// import TipTapEditor, { editorConfig } from '../partials/tiptap/TipTapEditor';
 
 const TopicForm = ({ history }) => {
     const [auth,] = useContext(AuthContext);
@@ -33,9 +33,11 @@ const TopicForm = ({ history }) => {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    const { value: subjectMatter, bind: bindName, setValue: setSubjectMatter, reset: resetSubjectMatter } = useInput('');
-    const summaryEditor = useEditor(editorConfig);
-    const resolutionEditor = useEditor(editorConfig);
+    const { value: subjectMatter, bind: bindSubjectMatter, setValue: setSubjectMatter, reset: resetSubjectMatter } = useInput('');
+    const { value: summary, bind: bindSummary, setValue: setSummary, reset: resetSummary } = useInput('');
+    const { value: resolution, bind: bindResolution, setValue: setResolution, reset: resetResolution } = useInput('');
+    // const summaryEditor = useEditor(editorConfig);
+    // const resolutionEditor = useEditor(editorConfig);
 
     useQuery('topic', () => axios.get(`/Topics/get/topic_id/${topic_id}`), {
         enabled: typeof topic_id !== 'undefined',
@@ -44,8 +46,10 @@ const TopicForm = ({ history }) => {
             const { subject_matter: subjectMatter, summary, resolution } = response.data.payload;
 
             setSubjectMatter(subjectMatter);
-            summaryEditor.commands.setContent(summary);
-            resolutionEditor.commands.setContent(resolution);
+            setSummary(summary);
+            setResolution(resolution);
+            // summaryEditor.commands.setContent(summary);
+            // resolutionEditor.commands.setContent(resolution);
         },
         onError: () => history.replace(`/meetings/${meeting_id}/minutes`),
     });
@@ -56,8 +60,10 @@ const TopicForm = ({ history }) => {
         const fields = {
             meeting_id,
             subject_matter: subjectMatter,
-            summary: summaryEditor.getHTML(),
-            resolution: resolutionEditor.getHTML(),
+            summary,
+            resolution,
+            // summary: summaryEditor.getHTML(),
+            // resolution: resolutionEditor.getHTML(),
         };
 
         // Send request to API
@@ -83,8 +89,10 @@ const TopicForm = ({ history }) => {
             setStatus('Success');
             setMessage('Topic Created!');
             resetSubjectMatter();
-            summaryEditor.commands.setContent('');
-            resolutionEditor.commands.setContent('');
+            resetSummary();
+            resetResolution();
+            // summaryEditor.commands.setContent('');
+            // resolutionEditor.commands.setContent('');
             smoothScrollToTop();
         },
         onError: error => {
@@ -119,8 +127,10 @@ const TopicForm = ({ history }) => {
         const validationErrors = {};
 
         if (!subjectMatter) validationErrors.subjectMatter = 'Subject Matter is required';
-        if (!summaryEditor.getHTML()) validationErrors.summary = 'Summary of Discussion is required';
-        if (!resolutionEditor.getHTML()) validationErrors.resolution = 'Agreement / Resolution is required';
+        if (!summary) validationErrors.summary = 'Summary of Discussion is required';
+        if (!resolution) validationErrors.resolution = 'Agreement / Resolution is required';
+        // if (!summaryEditor.getHTML()) validationErrors.summary = 'Summary of Discussion is required';
+        // if (!resolutionEditor.getHTML()) validationErrors.resolution = 'Agreement / Resolution is required';
 
         setErrors(validationErrors);
 
@@ -151,7 +161,7 @@ const TopicForm = ({ history }) => {
                             className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
                                 'border-red-400 outline-none shadow-none': errors.subjectMatter
                             })}
-                            {...bindName}
+                            {...bindSubjectMatter}
                             placeholder="National Uniform Committee"
                             autoComplete="off"
                             autoCapitalize="off"
@@ -161,6 +171,40 @@ const TopicForm = ({ history }) => {
                     </div>
 
                     <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="summary" className="font-semibold text-gray-500">Summary of Discussion</label>
+                        <textarea
+                            name="summary"
+                            className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                'border-red-400 outline-none shadow-none': errors.summary
+                            })}
+                            {...bindSummary}
+                            placeholder="Summary of Discussion"
+                            rows="10"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            required
+                        />
+                        <p className="text-red-500 text-xs font-semibold">{errors.summary}</p>
+                    </div>
+
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="resolution" className="font-semibold text-gray-500">Agreement / Resolution</label>
+                        <textarea
+                            name="resolution"
+                            className={classnames('text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2  shadow focus:outline-none focus:border-light-blue-400  focus:shadow-none', {
+                                'border-red-400 outline-none shadow-none': errors.resolution
+                            })}
+                            {...bindResolution}
+                            placeholder="Agreement / Resolution"
+                            rows="10"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            required
+                        />
+                        <p className="text-red-500 text-xs font-semibold">{errors.resolution}</p>
+                    </div>
+
+                    {/* <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="summaryEditor" className="font-semibold text-gray-500">Summary of Discussion</label>
                         <TipTapEditor editor={summaryEditor} />
                         <p className="text-red-500 text-xs font-semibold">{errors.summary}</p>
@@ -170,7 +214,7 @@ const TopicForm = ({ history }) => {
                         <label htmlFor="resolutionEditor" className="font-semibold text-gray-500">Agreement / Resolution</label>
                         <TipTapEditor editor={resolutionEditor} />
                         <p className="text-red-500 text-xs font-semibold">{errors.resolution}</p>
-                    </div>
+                    </div> */}
 
                     <div className="md:flex md:space-x-5 justify-end">
                         <div className="w-full md:w-4/12 lg:w-3/12">
