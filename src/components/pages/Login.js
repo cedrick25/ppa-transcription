@@ -21,7 +21,7 @@ const Login = ({ history }) => {
 
     const otpLength = 4;
     const [otp, setOtp] = useState();
-    const [otpValidation, setOtpValidation] = useState();
+    const [otpValidation, setOtpValidation] = useState('');
     const [onOtp, setOnOtp] = useState(false);
 
     const [auth, authDispatch] = useContext(AuthContext);
@@ -205,12 +205,12 @@ const Login = ({ history }) => {
                                         </form>
                                         :
                                         <form className="mt-5 text-left" onSubmit={validateOtp}>
-                                            <label htmlFor="email" className="text-sm">Enter OTP</label>
+                                            <label htmlFor="otp_validation" className="text-sm">Enter OTP</label>
                                             <input type="text"
                                                 className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
-                                                id="text"
+                                                id="otp_validation"
                                                 name="otp_validation"
-                                                placeholder=""
+                                                value={otpValidation}
                                                 maxLength={otpLength}
                                                 autoComplete="off"
                                                 autoCapitalize="off"
