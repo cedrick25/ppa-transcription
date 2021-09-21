@@ -29,6 +29,7 @@
     "react-scripts": "4.0.1",
     "react-select": "^4.3.1",
     "react-speech-recognition": "^3.6.0",
+    "react-timer-hook": "^3.0.5",
     "tailwindcss": "npm:@tailwindcss/postcss7-compat@^2.0.2",
     "web-vitals": "^0.2.4"
   },

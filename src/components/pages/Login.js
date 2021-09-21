@@ -2,7 +2,9 @@ import { useState, useContext, useEffect } from 'react';
 import { Redirect } from 'react-router-dom';
 import { useMutation } from 'react-query';
 import axios from 'axios';
+import classnames from 'classnames';
 import jwt_decode from 'jwt-decode';
+import { useTimer } from 'react-timer-hook';
 
 import { AuthContext } from '../../contexts/AuthContext';
 import { setCurrentUser } from '../../actions/AuthActions';
@@ -20,6 +22,22 @@ const Login = ({ history }) => {
     const [errors, setErrors] = useState([]);
 
     const otpLength = 4;
+    const otpExpiration = 300;
+    const time = new Date();
+    const expiryTimestamp = time.setSeconds(time.getSeconds() + otpExpiration);
+
+    const [resendEnabled, setResendEnabled] = useState(false);
+
+    const {
+        minutes,
+        seconds,
+        restart: restartTimer,
+    } = useTimer({ 
+        expiryTimestamp, 
+        autoStart: true,
+        onExpire: () => setResendEnabled(true) 
+    });
+
     const [otp, setOtp] = useState();
     const [otpValidation, setOtpValidation] = useState('');
     const [onOtp, setOnOtp] = useState(false);
@@ -27,9 +45,9 @@ const Login = ({ history }) => {
     const [auth, authDispatch] = useContext(AuthContext);
     const [user, setUser] = useState([]);
 
-    useEffect(() => {
-        setOtp(generateOtp(otpLength));
-    }, []);
+    // useEffect(() => {
+    //     setOtp(generateOtp(otpLength));
+    // }, []);
 
     const onFormSubmit = e => {
         e.preventDefault();
@@ -66,13 +84,14 @@ const Login = ({ history }) => {
         callback(e.target.value);
     };
 
-    const emailParams = {
-        message_TO: email,
-        message_CONTENT: `Your OTP is ${otp}`,
-    };
-
     const sendOTPToEmail = useMutation(emailParams => axios.post('/Email/email', emailParams), {
         onSuccess: (response) => {
+            const time = new Date();
+            
+            time.setSeconds(time.getSeconds() + otpExpiration);
+            restartTimer(time);
+            setResendEnabled(false);
+            
             console.log(response);
         },
         onError: (error) => {
@@ -81,6 +100,19 @@ const Login = ({ history }) => {
             setErrors(Array.isArray(message) ? message : [message]);
         },
     });
+    
+    const resendOtp = () => resendEnabled && setOtp(generateOtp(otpLength));
+
+    useEffect(() => {
+        if (typeof otp !== 'undefined') {
+            const emailParams = {
+                message_TO: email,
+                message_CONTENT: `Your OTP is ${otp}`,
+            };
+
+            sendOTPToEmail.mutate(emailParams);
+        }
+    }, [otp]);
 
     const signIn = useMutation(userCredentials => axios.post('/User_accounts/login', userCredentials), {
         onSuccess: (response) => {
@@ -104,8 +136,7 @@ const Login = ({ history }) => {
             });
 
             setOnOtp(true);
-
-            sendOTPToEmail.mutate(emailParams);
+            setOtp(generateOtp(otpLength));
 
             // setAuthToken(token);
             // setCurrentUser(authDispatch, {
@@ -205,7 +236,17 @@ const Login = ({ history }) => {
                                         </form>
                                         :
                                         <form className="mt-5 text-left" onSubmit={validateOtp}>
-                                            <label htmlFor="otp_validation" className="text-sm">Enter OTP</label>
+                                            <div className="flex justify-between">
+                                                <label htmlFor="otp_validation" className="text-sm">Enter OTP</label>
+                                                <button 
+                                                    type="button"
+                                                    className={classnames({
+                                                        'text-gray-500 cursor-not-allowed': !resendEnabled,
+                                                        'text-black hover:text-blue-500': resendEnabled,
+                                                    },'text-sm')}
+                                                    onClick={resendOtp}
+                                                >Resend {!resendEnabled ? `in ${('0' + minutes).slice(-2)}:${('0' + seconds).slice(-2)}` : 'OTP'}</button>
+                                            </div>
                                             <input type="text"
                                                 className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
                                                 id="otp_validation"
