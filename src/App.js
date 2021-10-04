@@ -64,7 +64,7 @@ function App() {
     // localStorage.removeItem('theme');
 
     // Axios Config
-    axios.defaults.baseURL = 'http://localhost/transcription_api';
+    axios.defaults.baseURL = `http://${process.env.REACT_APP_API_SERVER}/transcription_api`;
 
     const queryClient = new QueryClient();
 
