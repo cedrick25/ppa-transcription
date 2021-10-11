@@ -5,7 +5,6 @@ import axios from 'axios';
 import classnames from 'classnames';
 import jwt_decode from 'jwt-decode';
 import { useTimer } from 'react-timer-hook';
-import ReverseMd5 from 'reverse-md5';
 
 import { AuthContext } from '../../contexts/AuthContext';
 import { setCurrentUser } from '../../actions/AuthActions';
@@ -20,14 +19,6 @@ import bg from '../../assets/images/login-bg.jpg';
 const Login = ({ history }) => {
     const query = new URLSearchParams(useLocation().search);
     const key = query.get('key');
-    const rev = ReverseMd5({
-        lettersUpper: false,
-        lettersLower: true,
-        numbers: true,
-        special: false,
-        whitespace: true,
-        maxLen: 12,
-    });
 
     const [email, setEmail] = useState();
     const [password, setPassword] = useState();
