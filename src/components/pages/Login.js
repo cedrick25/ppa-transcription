@@ -123,6 +123,8 @@ const Login = ({ history }) => {
             const credentials = key.split('.');
 
             if (credentials.length === 2) {
+                setEmail(atob(credentials[0]));
+
                 signIn.mutate({
                     email_address: credentials[0],
                     password: credentials[1],
