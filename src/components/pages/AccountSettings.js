@@ -8,7 +8,7 @@ import LockOpen from '../partials/icons/LockOpen';
 const AccountSettings = ({ history }) => {
 
     const [details, setDetails] = useState('');
-    const profile = useQuery('profile', () => axios.get(`/User_Accounts/profile`), {
+    const profile = useQuery('profile', () => axios.get(`/User_accounts/profile`), {
         onSuccess: response => {
             const {
                 first_name,

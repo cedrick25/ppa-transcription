@@ -34,7 +34,7 @@ const UserForm = ({ history }) => {
     const offices = useQuery('offices', () => axios.get('/Field_office/get'));
     const positions = useQuery('positions', () => axios.get('/Position/get'));
 
-    useQuery('user', () => axios.get(`/User_Accounts/get/user_account_id/${user_id}`), {
+    useQuery('user', () => axios.get(`/User_accounts/get/user_account_id/${user_id}`), {
         enabled: typeof user_id !== 'undefined',
         retry: false,
         onSuccess: response => {

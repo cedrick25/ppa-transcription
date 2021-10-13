@@ -16,7 +16,7 @@ const UpdateProfile = ({ history }) => {
     const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress } = useInput('');
     const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber } = useInput('');
 
-    useQuery('user', () => axios.get('/User_Accounts/profile'), {
+    useQuery('user', () => axios.get('/User_accounts/profile'), {
         retry: false,
         onSuccess: response => {
             const {
