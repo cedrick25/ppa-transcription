@@ -38,7 +38,7 @@ const Room = ({ history }) => {
     const [recording, setRecording] = useState(false);
     const [lastTranscript, setLastTranscript] = useState('');
     const {
-        listening,
+        // listening,
         // transcript,
         // interimTranscript,
         finalTranscript,
@@ -55,8 +55,18 @@ const Room = ({ history }) => {
             SpeechRecognition.stopListening();
         }
 
+        // if (recording) {
+        //     SpeechRecognition.stopListening();
+        // }
+
         setRecording(!recording);
     }
+
+    // useEffect(() => {
+    //     if (recording) {
+    //         SpeechRecognition.startListening({ continuous: true });
+    //     }
+    // }, [recording]);
 
     const recordStatement = useMutation(data => axios.post(`/Meetings/record`, data));
 
@@ -71,20 +81,20 @@ const Room = ({ history }) => {
 
         return () => {
             console.log('stop recording')
-            SpeechRecognition.stopListening();
+            // SpeechRecognition.stopListening();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [finalTranscript]);
 
-    useEffect(() => {
-        if (!listening) {
-            SpeechRecognition.stopListening();
-        }
+    // useEffect(() => {
+    //     if (!listening) {
+    //         SpeechRecognition.stopListening();
+    //     }
 
-        console.log(listening)
+    //     console.log(listening)
 
-        setRecording(listening);
-    }, [listening]);
+    //     setRecording(listening);
+    // }, [listening]);
 
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         refetchOnWindowFocus: false,
