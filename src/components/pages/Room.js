@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
+import { createSpeechlySpeechRecognition } from '@speechly/speech-recognition-polyfill';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -12,6 +13,10 @@ import { useInput } from '../../hooks/input-hook';
 import SearchBox from '../partials/SearchBox';
 import Statement from '../partials/Statement';
 import DocumentDownloadIcon from '../partials/icons/DocumentDownload';
+
+const appId = process.env.REACT_APP_SPEECHLY_APP_ID;
+const SpeechlySpeechRecognition = createSpeechlySpeechRecognition(appId);
+SpeechRecognition.applyPolyfill(SpeechlySpeechRecognition);
 
 const Room = ({ history }) => {
     const { meeting_id } = useParams();
@@ -29,23 +34,28 @@ const Room = ({ history }) => {
     const limit = 10;
     const [offset, setOffset] = useState(0);
     const [query, setQuery] = useState('');
-    const [listening, setListening] = useState(false);
+    
+    const [recording, setRecording] = useState(false);
     const [lastTranscript, setLastTranscript] = useState('');
     const {
+        listening,
         // transcript,
         // interimTranscript,
         finalTranscript,
         // resetTranscript
+        browserSupportsSpeechRecognition,
+        // browserSupportsContinuousListening,
+        isMicrophoneAvailable,
     } = useSpeechRecognition();
 
     const toggleListening = () => {
-        if (!listening) {
+        if (!recording) {
             SpeechRecognition.startListening({ continuous: true });
         } else {
             SpeechRecognition.stopListening();
         }
 
-        setListening(!listening);
+        setRecording(!recording);
     }
 
     const recordStatement = useMutation(data => axios.post(`/Meetings/record`, data));
@@ -60,11 +70,21 @@ const Room = ({ history }) => {
         if (statement.length > 0) recordStatement.mutate({ meeting_id, transcription: statement });
 
         return () => {
-            console.log('stop listening')
+            console.log('stop recording')
             SpeechRecognition.stopListening();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [finalTranscript]);
+
+    useEffect(() => {
+        if (!listening) {
+            SpeechRecognition.stopListening();
+        }
+
+        console.log(listening)
+
+        setRecording(listening);
+    }, [listening]);
 
     useQuery('meeting', () => axios.get(`/Meetings/get/meeting_id/${meeting_id}`), {
         refetchOnWindowFocus: false,
@@ -181,15 +201,27 @@ const Room = ({ history }) => {
                             </Link>
                         }
 
+                        { !browserSupportsSpeechRecognition && <div className="text-red-500 font-semibold">Browser does not support Speech Recognition</div> }
+
+                        { !isMicrophoneAvailable && <div className="text-red-500 font-semibold">Microphone is not available</div> }
+
                         {
-                            !isClosed
-                            && <button type="button" className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
-                                'bg-red-500 hover:bg-red-600': listening,
-                                'bg-emerald-500 hover:bg-emerald-600': !listening
-                            })} onClick={toggleListening}>
+                            (!isClosed && browserSupportsSpeechRecognition && isMicrophoneAvailable)
+                            && <button 
+                                type="button" 
+                                className={classnames('flex pl-2 pr-3 py-2 text-sm font-medium text-white shadow rounded hover:shadow-none', {
+                                    'bg-red-500 hover:bg-red-600': recording,
+                                    'bg-emerald-500 hover:bg-emerald-600': !recording
+                                })} 
+                                onClick={toggleListening}
+                                // onTouchStart={SpeechRecognition.startListening}
+                                // onMouseDown={SpeechRecognition.startListening}
+                                // onTouchEnd={SpeechRecognition.stopListening}
+                                // onMouseUp={SpeechRecognition.stopListening}
+                            >
                                 <div className="mr-2">
                                     {
-                                        !listening
+                                        !recording
                                             ? <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
                                             </svg>
@@ -198,7 +230,7 @@ const Room = ({ history }) => {
                                             </svg>
                                     }
                                 </div>
-                                {!listening ? 'Start' : 'Stop'} Recording
+                                {!recording ? 'Start' : 'Stop'} Recording
                             </button>
                         }
 
@@ -216,15 +248,15 @@ const Room = ({ history }) => {
                                     : participants.isError
                                         ? <div className="text-gray-600 text-sm">No results found.</div>
                                         : participants.data.data.payload.length > 0
-                                            ? participants.data.data.payload.map(participant => {
+                                            ? participants.data.data.payload.map((participant, i) => {
                                                 const {
-                                                    participant_id,
+                                                    // participant_id,
                                                     first_name,
                                                     last_name,
                                                 } = participant;
 
                                                 return (
-                                                    <div key={participant_id} className="flex flex-col py-1 text-sm">
+                                                    <div key={i} className="flex flex-col py-1 text-sm">
                                                         <span className="font-semibold capitalize text-cool-gray-700">{`${first_name} ${last_name}`}</span>
                                                     </div>
                                                 );
