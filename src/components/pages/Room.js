@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { AuthContext } from '../../contexts/AuthContext';
 import { useQuery, useMutation } from 'react-query';
 import ReactPaginate from 'react-paginate';
-import { createSpeechlySpeechRecognition } from '@speechly/speech-recognition-polyfill';
+// import { createSpeechlySpeechRecognition } from '@speechly/speech-recognition-polyfill';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -14,9 +14,9 @@ import SearchBox from '../partials/SearchBox';
 import Statement from '../partials/Statement';
 import DocumentDownloadIcon from '../partials/icons/DocumentDownload';
 
-const appId = process.env.REACT_APP_SPEECHLY_APP_ID;
-const SpeechlySpeechRecognition = createSpeechlySpeechRecognition(appId);
-SpeechRecognition.applyPolyfill(SpeechlySpeechRecognition);
+// const appId = process.env.REACT_APP_SPEECHLY_APP_ID;
+// const SpeechlySpeechRecognition = createSpeechlySpeechRecognition(appId);
+// SpeechRecognition.applyPolyfill(SpeechlySpeechRecognition);
 
 const Room = ({ history }) => {
     const { meeting_id } = useParams();
