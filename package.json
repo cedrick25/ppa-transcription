@@ -5,6 +5,7 @@
     "dependencies": {
         "@craco/craco": "^6.0.0",
         "@react-pdf/renderer": "^2.0.14",
+        "@speechly/speech-recognition-polyfill": "^1.1.0",
         "@tailwindcss/postcss7-compat": "^2.0.2",
         "@testing-library/jest-dom": "^5.11.9",
         "@testing-library/react": "^11.2.3",
@@ -28,7 +29,7 @@
         "react-router-dom": "^5.2.0",
         "react-scripts": "4.0.1",
         "react-select": "^4.3.1",
-        "react-speech-recognition": "^3.6.0",
+        "react-speech-recognition": "^3.9.0",
         "react-timer-hook": "^3.0.5",
         "tailwindcss": "npm:@tailwindcss/postcss7-compat@^2.0.2",
         "web-vitals": "^0.2.4"
